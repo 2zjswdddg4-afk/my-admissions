@@ -109,21 +109,55 @@ const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const fmt=s=>s?new Date(s+'T00:00:00').toLocaleDateString('ja-JP',{year:'numeric',month:'numeric',day:'numeric'}):'未設定';
 const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 function uniName(id){return data.universities.find(u=>u.id===Number(id))?.name||'大学未設定'}
+// 2027年度・学部入試マスター。学部と方式は各大学の公式入試案内を基に収録。
 const admissionsCatalog = [
-{id:'waseda',name:'早稲田大学',url:'https://admission.waseda.jp/',note:'2027年度の学部別入試情報。日程は学部・方式ごとに異なります。',faculties:['国際教養学部','政治経済学部','法学部','教育学部','商学部','社会科学部','文化構想学部','文学部','人間科学部','スポーツ科学部'],methods:['一般選抜（共通テスト併用）','大学入学共通テスト利用入試']},
-{id:'keio',name:'慶應義塾大学',url:'https://www.keio.ac.jp/ja/admissions/faculty/examinations/general-admissions/',note:'2027年度一般選抜。学部別の募集要項・日程を公式ページで確認。',faculties:['文学部','経済学部','法学部','商学部','医学部','理工学部','総合政策学部','環境情報学部','看護医療学部','薬学部'],methods:['一般選抜']},
-{id:'sophia',name:'上智大学',url:'https://adm.sophia.ac.jp/jpn/gakubu_ippan_ad/date/',note:'2027年度一般選抜。方式ごとに出願期間・試験日・発表日が異なります。',faculties:['神学部','文学部','総合人間科学部','法学部','経済学部','外国語学部','総合グローバル学部','理工学部'],methods:['TEAPスコア利用方式','学部学科試験・共通テスト併用方式','共通テスト利用方式']},
-{id:'rikkyo',name:'立教大学',url:'https://www.rikkyo.ac.jp/admissions/undergraduate/generalguideline/',note:'2027年度一般入試・大学入学共通テスト利用入試。',faculties:['文学部','異文化コミュニケーション学部','経済学部','経営学部','理学部','社会学部','法学部','観光学部','コミュニティ福祉学部','現代心理学部','スポーツウエルネス学部','環境学部'],methods:['一般入試','大学入学共通テスト利用入試']},
-{id:'meiji',name:'明治大学',url:'https://www.meiji.ac.jp/exam/information/guidelines/',note:'2027年度学部別・全学部統一・共通テスト利用入試。',faculties:['法学部','商学部','政治経済学部','文学部','理工学部','農学部','経営学部','情報コミュニケーション学部','国際日本学部','総合数理学部'],methods:['学部別入学試験','全学部統一入学試験','大学入学共通テスト利用入学試験']},
-{id:'aoyama',name:'青山学院大学',url:'https://www.aoyama.ac.jp/admission/undergraduate/',note:'2027年度一般選抜・大学入学共通テスト利用入学者選抜。',faculties:['文学部','教育人間科学部','経済学部','法学部','経営学部','国際政治経済学部','総合文化政策学部','理工学部','社会情報学部','地球社会共生学部','コミュニティ人間科学部'],methods:['一般選抜（個別学部日程）','一般選抜（全学部日程）','大学入学共通テスト利用入学者選抜']},
-{id:'chuo',name:'中央大学',url:'https://www.chuo-u.ac.jp/admission/',note:'2027年度一般選抜。学部別・共通選抜等。',faculties:['法学部','経済学部','商学部','理工学部','文学部','総合政策学部','国際経営学部','国際情報学部'],methods:['学部別選抜','5学部共通選抜','大学入学共通テスト利用選抜']},
-{id:'hosei',name:'法政大学',url:'https://nyushi.hosei.ac.jp/',note:'2027年度一般選抜。A方式・T日程・英語外部試験利用・共通テスト利用等。',faculties:['法学部','文学部','経済学部','社会学部','経営学部','国際文化学部','人間環境学部','現代福祉学部','キャリアデザイン学部','GIS（グローバル教養学部）','スポーツ健康学部','情報科学部','デザイン工学部','理工学部','生命科学部'],methods:['A方式入試（個別日程）','T日程入試（統一日程）','英語外部試験利用入試','大学入学共通テスト利用入試']}
+{id:'waseda',name:'早稲田大学',url:'https://admission.waseda.jp/youkou/waseda-2027.pdf',note:'一般選抜13学部・共通テスト利用6学部。学部・方式ごとに日程が異なります。',faculties:['政治経済学部','法学部','文化構想学部','文学部','教育学部','商学部','基幹理工学部','創造理工学部','先進理工学部','社会科学部','人間科学部','スポーツ科学部','国際教養学部'],methods:['一般選抜','一般選抜（英語4技能テスト利用方式）','一般選抜（共通テスト利用方式）','大学入学共通テスト利用入試','共通テスト＋英語4技能テスト利用方式','共通テスト＋競技歴方式','数学選抜方式','A方式','B方式','C方式','D方式']},
+{id:'keio',name:'慶應義塾大学',url:'https://www.keio.ac.jp/ja/admissions/faculty/examinations/general-admissions/',note:'2027年度一般選抜。経済・商はA/B方式、理工は学門別、医・看護は2段階選抜です。',faculties:['文学部','経済学部','法学部','商学部','医学部','理工学部','総合政策学部','環境情報学部','看護医療学部','薬学部'],methods:['一般選抜','A方式','B方式','学門A','学門B','学門C','学門D','学門E','薬学科（6年制）','薬科学科（4年制）']},
+{id:'sophia',name:'上智大学',url:'https://adm.sophia.ac.jp/jpn/gakubu_ippan_ad/date/',note:'2027年度一般選抜。国際教養学部等は3方式の対象外。神学科・心理・看護は面接を含む2段階選抜。',faculties:['神学部','文学部','総合人間科学部','法学部','経済学部','外国語学部','総合グローバル学部','理工学部'],methods:['TEAPスコア利用方式','学部学科試験・共通テスト併用方式','共通テスト利用方式（3教科型）','共通テスト利用方式（4教科型）']},
+{id:'rikkyo',name:'立教大学',url:'https://www.rikkyo.ac.jp/admissions/undergraduate/generalguideline/',note:'2027年度一般入試・共通テスト利用入試。一般入試は複数回の合格発表、共テ利用は1回です。',faculties:['文学部','異文化コミュニケーション学部','経済学部','経営学部','理学部','社会学部','法学部','観光学部','コミュニティ福祉学部','現代心理学部','スポーツウエルネス学部','環境学部'],methods:['一般入試','大学入学共通テスト利用入試（3科目型）','大学入学共通テスト利用入試（4科目型）','大学入学共通テスト利用入試（6科目型）']},
+{id:'meiji',name:'明治大学',url:'https://www.meiji.ac.jp/exam/information/guidelines/',note:'2027年度一般選抜。全学部統一・学部別・共通テスト利用（前期・後期）を収録。',faculties:['法学部','商学部','政治経済学部','文学部','理工学部','農学部','経営学部','情報コミュニケーション学部','国際日本学部','総合数理学部'],methods:['学部別入学試験','学部別入学試験（英語4技能試験利用方式）','全学部統一入学試験','大学入学共通テスト利用入学試験（前期3科目方式）','大学入学共通テスト利用入学試験（前期4科目方式）','大学入学共通テスト利用入学試験（前期5科目方式）','大学入学共通テスト利用入学試験（前期6科目方式）','大学入学共通テスト利用入学試験（前期7科目方式）','大学入学共通テスト利用入学試験（後期日程）']},
+{id:'aoyama',name:'青山学院大学',url:'https://www.aoyama.ac.jp/admission/undergraduate/examination/',note:'2027年度一般選抜・共通テスト利用。個別学部日程は学科・方式ごとに日程が異なります。',faculties:['文学部','教育人間科学部','経済学部','法学部','経営学部','国際政治経済学部','総合文化政策学部','理工学部','社会情報学部','地球社会共生学部','コミュニティ人間科学部','統計データサイエンス学環'],methods:['一般選抜（全学部日程）','一般選抜（個別学部日程）','大学入学共通テスト利用入学者選抜（3科目型）','大学入学共通テスト利用入学者選抜（4科目型）','大学入学共通テスト利用入学者選抜（5科目型）','大学入学共通テスト利用入学者選抜（6科目型）']},
+{id:'chuo',name:'中央大学',url:'https://www.chuo-u.ac.jp/admission/',note:'2027年度一般選抜。5学部共通・学部別・共テ併用・共テ単独方式を収録。',faculties:['法学部','経済学部','商学部','基幹理工学部','社会理工学部','先進理工学部','文学部','総合政策学部','国際経営学部','国際情報学部','スポーツ情報学部'],methods:['5学部共通選抜（3教科型）','5学部共通選抜（4教科型）','学部別選抜（一般方式）','学部別選抜（英語外部試験利用方式）','学部別選抜（大学入学共通テスト併用方式）','大学入学共通テスト利用選抜（前期3教科型）','大学入学共通テスト利用選抜（前期5教科型）','大学入学共通テスト利用選抜（後期）']},
+{id:'hosei',name:'法政大学',url:'https://nyushi.hosei.ac.jp/',note:'2027年度一般選抜。A方式は学部・学科別日程、T日程は統一日程、共テ利用方式も収録。',faculties:['法学部','文学部','経済学部','社会学部','経営学部','国際文化学部','人間環境学部','現代福祉学部','キャリアデザイン学部','グローバル教養学部（GIS）','スポーツ健康学部','情報科学部','デザイン工学部','理工学部','生命科学部'],methods:['A方式入試（個別日程）','T日程入試（統一日程）','英語外部試験利用入試','大学入学共通テスト利用入試（B方式）','大学入学共通テスト利用入試（C方式）']}
 ];
-// Only schedules checked against the official 2027 admissions information are stored here.
-// Dates are ISO YYYY-MM-DD. Unknown milestones intentionally remain blank.
+// 日程は大学公式の2027年度要項で照合できた組合せのみ自動反映。
+// 出願登録期間と書類郵送期限が異なる大学は、注意事項と公式リンクを併記。
 const verifiedSchedules = {
-'waseda|国際教養学部|一般選抜（共通テスト併用）':{deadline:'2027-01-19',exam:'2027-02-13',result:'2027-02-21',enroll:'',url:'https://admission-ebro.w.waseda.jp/ebro/ug/sils_jp_2026/pageindices/index30.html',sourceLabel:'2027年度 国際教養学部 入試概要'},
-'waseda|国際教養学部|大学入学共通テスト利用入試':{deadline:'2027-01-19',exam:'',result:'2027-02-10',enroll:'',url:'https://admission-ebro.w.waseda.jp/ebro/ug/sils_jp_2026/pageindices/index31.html',sourceLabel:'2027年度 国際教養学部 入試概要'}
+'waseda|国際教養学部|一般選抜':{deadline:'2027-01-19',exam:'2027-02-13',result:'2027-02-21',enroll:'',url:'https://admission.waseda.jp/youkou/waseda-2027.pdf',note:'Web登録・検定料・書類郵送の期限は要項確認。締切日消印有効。'},
+'waseda|国際教養学部|大学入学共通テスト利用入試':{deadline:'2027-01-19',exam:'',result:'2027-02-10',enroll:'',url:'https://admission.waseda.jp/youkou/waseda-2027.pdf',note:'大学独自試験なし。共通テスト＋英語4技能テスト利用方式。'},
+'keio|文学部|一般選抜':{deadline:'2027-01-18',exam:'2027-02-15',result:'2027-02-24',enroll:'2027-03-12',url:'https://www.keio.ac.jp/fixed-files/2027_ippan_youkou.pdf',note:'出願登録・検定料は1/18 17:00まで。書類郵送は1/4〜1/18（消印有効）。入学金等支払期限3/3。'},
+'keio|経済学部|A方式':{deadline:'2027-01-18',exam:'2027-02-13',result:'2027-02-25',enroll:'2027-03-12',url:'https://www.keio.ac.jp/fixed-files/2027_ippan_youkou.pdf',note:'入学金等支払期限3/4。出願登録・検定料は1/18 17:00まで、書類郵送1/18消印有効。'},
+'keio|経済学部|B方式':{deadline:'2027-01-18',exam:'2027-02-13',result:'2027-02-25',enroll:'2027-03-12',url:'https://www.keio.ac.jp/fixed-files/2027_ippan_youkou.pdf',note:'入学金等支払期限3/4。出願登録・検定料は1/18 17:00まで、書類郵送1/18消印有効。'},
+'keio|法学部|一般選抜':{deadline:'2027-01-18',exam:'2027-02-16',result:'2027-02-25',enroll:'2027-03-12',url:'https://www.keio.ac.jp/fixed-files/2027_ippan_youkou.pdf',note:'入学金等支払期限3/4。出願登録・検定料は1/18 17:00まで、書類郵送1/18消印有効。'},
+'keio|商学部|A方式':{deadline:'2027-01-18',exam:'2027-02-14',result:'2027-02-24',enroll:'2027-03-12',url:'https://www.keio.ac.jp/fixed-files/2027_ippan_youkou.pdf',note:'入学金等支払期限3/3。出願登録・検定料は1/18 17:00まで、書類郵送1/18消印有効。'},
+'keio|商学部|B方式':{deadline:'2027-01-18',exam:'2027-02-14',result:'2027-02-24',enroll:'2027-03-12',url:'https://www.keio.ac.jp/fixed-files/2027_ippan_youkou.pdf',note:'入学金等支払期限3/3。出願登録・検定料は1/18 17:00まで、書類郵送1/18消印有効。'},
+'keio|医学部|一般選抜':{deadline:'2027-01-18',exam:'2027-02-09',result:'2027-03-05',enroll:'2027-03-12',url:'https://www.keio.ac.jp/fixed-files/2027_ippan_youkou.pdf',note:'第1次試験2/9・第1次発表2/19・第2次試験3/1・最終発表3/5。入学金等支払期限3/12。'},
+'keio|理工学部|学門A':{deadline:'2027-01-18',exam:'2027-02-12',result:'2027-02-24',enroll:'2027-03-12',url:'https://www.keio.ac.jp/fixed-files/2027_ippan_youkou.pdf',note:'学門B〜Eも同一日程。入学金等支払期限3/3。'},
+'keio|理工学部|学門B':{deadline:'2027-01-18',exam:'2027-02-12',result:'2027-02-24',enroll:'2027-03-12',url:'https://www.keio.ac.jp/fixed-files/2027_ippan_youkou.pdf',note:'学門A〜Eは同一日程。入学金等支払期限3/3。'},
+'keio|理工学部|学門C':{deadline:'2027-01-18',exam:'2027-02-12',result:'2027-02-24',enroll:'2027-03-12',url:'https://www.keio.ac.jp/fixed-files/2027_ippan_youkou.pdf',note:'学門A〜Eは同一日程。入学金等支払期限3/3。'},
+'keio|理工学部|学門D':{deadline:'2027-01-18',exam:'2027-02-12',result:'2027-02-24',enroll:'2027-03-12',url:'https://www.keio.ac.jp/fixed-files/2027_ippan_youkou.pdf',note:'学門A〜Eは同一日程。入学金等支払期限3/3。'},
+'keio|理工学部|学門E':{deadline:'2027-01-18',exam:'2027-02-12',result:'2027-02-24',enroll:'2027-03-12',url:'https://www.keio.ac.jp/fixed-files/2027_ippan_youkou.pdf',note:'学門A〜Eは同一日程。入学金等支払期限3/3。'},
+'keio|総合政策学部|一般選抜':{deadline:'2027-01-18',exam:'2027-02-17',result:'2027-02-25',enroll:'2027-03-12',url:'https://www.keio.ac.jp/fixed-files/2027_ippan_youkou.pdf',note:'入学金等支払期限3/4。出願登録・検定料は1/18 17:00まで、書類郵送1/18消印有効。'},
+'keio|環境情報学部|一般選抜':{deadline:'2027-01-18',exam:'2027-02-18',result:'2027-02-25',enroll:'2027-03-12',url:'https://www.keio.ac.jp/fixed-files/2027_ippan_youkou.pdf',note:'入学金等支払期限3/4。出願登録・検定料は1/18 17:00まで、書類郵送1/18消印有効。'},
+'keio|看護医療学部|一般選抜':{deadline:'2027-01-18',exam:'2027-02-11',result:'2027-02-25',enroll:'2027-03-12',url:'https://www.keio.ac.jp/fixed-files/2027_ippan_youkou.pdf',note:'第1次発表2/17・第2次試験2/20・最終発表2/25。入学金等支払期限3/4。'},
+'keio|薬学部|薬学科（6年制）':{deadline:'2027-01-18',exam:'2027-02-10',result:'2027-02-21',enroll:'2027-03-12',url:'https://www.keio.ac.jp/fixed-files/2027_ippan_youkou.pdf',note:'入学金等支払期限3/1。出願登録・検定料は1/18 17:00まで、書類郵送1/18消印有効。'},
+'keio|薬学部|薬科学科（4年制）':{deadline:'2027-01-18',exam:'2027-02-10',result:'2027-02-21',enroll:'2027-03-12',url:'https://www.keio.ac.jp/fixed-files/2027_ippan_youkou.pdf',note:'入学金等支払期限3/1。出願登録・検定料は1/18 17:00まで、書類郵送1/18消印有効。'},
+'sophia|神学部|TEAPスコア利用方式':{deadline:'2027-01-21',exam:'2027-02-06',result:'2027-02-24',enroll:'2027-03-17',url:'https://adm.sophia.ac.jp/jpn/gakubu_ippan_ad/date/',note:'書類送付1/22消印有効。神学科は第1次発表2/15・面接2/19・最終発表2/24。入学金支払3/2。'},
+'sophia|法学部|学部学科試験・共通テスト併用方式':{deadline:'2027-01-21',exam:'2027-02-09',result:'2027-02-19',enroll:'2027-03-17',url:'https://adm.sophia.ac.jp/jpn/gakubu_ippan_ad/date/',note:'書類送付1/22消印有効。入学金支払期限3/2。'},
+'sophia|経済学部|学部学科試験・共通テスト併用方式':{deadline:'2027-01-21',exam:'2027-02-09',result:'2027-02-19',enroll:'2027-03-17',url:'https://adm.sophia.ac.jp/jpn/gakubu_ippan_ad/date/',note:'経済・経営は選択科目により試験日が異なる場合あり。要項確認。書類送付1/22消印有効。'},
+'sophia|外国語学部|学部学科試験・共通テスト併用方式':{deadline:'2027-01-21',exam:'2027-02-10',result:'2027-02-20',enroll:'2027-03-17',url:'https://adm.sophia.ac.jp/jpn/gakubu_ippan_ad/date/',note:'書類送付1/22消印有効。入学金支払期限3/2。'},
+'sophia|総合グローバル学部|学部学科試験・共通テスト併用方式':{deadline:'2027-01-21',exam:'2027-02-10',result:'2027-02-20',enroll:'2027-03-17',url:'https://adm.sophia.ac.jp/jpn/gakubu_ippan_ad/date/',note:'書類送付1/22消印有効。入学金支払期限3/2。'},
+'sophia|理工学部|学部学科試験・共通テスト併用方式':{deadline:'2027-01-21',exam:'2027-02-11',result:'2027-02-24',enroll:'2027-03-17',url:'https://adm.sophia.ac.jp/jpn/gakubu_ippan_ad/date/',note:'書類送付1/22消印有効。入学金支払期限3/2。'},
+'meiji|法学部|全学部統一入学試験':{deadline:'2027-01-18',exam:'2027-02-05',result:'',enroll:'',url:'https://www.meiji.ac.jp/exam/information/guidelines/2027-meiji_guidelines.pdf',note:'全学部統一入試は全10学部で同日実施。合格発表・手続日は学部別の公式要項を確認。'},
+'meiji|商学部|全学部統一入学試験':{deadline:'2027-01-18',exam:'2027-02-05',result:'',enroll:'',url:'https://www.meiji.ac.jp/exam/information/guidelines/2027-meiji_guidelines.pdf',note:'全学部統一入試は全10学部で同日実施。合格発表・手続日は学部別の公式要項を確認。'},
+'meiji|政治経済学部|全学部統一入学試験':{deadline:'2027-01-18',exam:'2027-02-05',result:'',enroll:'',url:'https://www.meiji.ac.jp/exam/information/guidelines/2027-meiji_guidelines.pdf',note:'全学部統一入試は全10学部で同日実施。合格発表・手続日は学部別の公式要項を確認。'},
+'meiji|文学部|全学部統一入学試験':{deadline:'2027-01-18',exam:'2027-02-05',result:'',enroll:'',url:'https://www.meiji.ac.jp/exam/information/guidelines/2027-meiji_guidelines.pdf',note:'全学部統一入試は全10学部で同日実施。合格発表・手続日は学部別の公式要項を確認。'},
+'aoyama|文学部|一般選抜（全学部日程）':{deadline:'2027-01-18',exam:'2027-02-07',result:'2027-02-15',enroll:'2027-02-22',url:'https://www.aoyama.ac.jp/wp-content/uploads/2026/05/ad_exam2027_p145_p185_20260507_k2qL5.pdf',note:'Web出願登録1/18 23:00まで、書類1/21郵送必着。全学部日程は同一日。'},
+'aoyama|法学部|一般選抜（全学部日程）':{deadline:'2027-01-18',exam:'2027-02-07',result:'2027-02-15',enroll:'2027-02-22',url:'https://www.aoyama.ac.jp/wp-content/uploads/2026/05/ad_exam2027_p145_p185_20260507_k2qL5.pdf',note:'Web出願登録1/18 23:00まで、書類1/21郵送必着。全学部日程は同一日。'},
+'aoyama|経済学部|一般選抜（全学部日程）':{deadline:'2027-01-18',exam:'2027-02-07',result:'2027-02-15',enroll:'2027-02-22',url:'https://www.aoyama.ac.jp/wp-content/uploads/2026/05/ad_exam2027_p145_p185_20260507_k2qL5.pdf',note:'Web出願登録1/18 23:00まで、書類1/21郵送必着。全学部日程は同一日。'},
+'aoyama|経営学部|一般選抜（全学部日程）':{deadline:'2027-01-18',exam:'2027-02-07',result:'2027-02-15',enroll:'2027-02-22',url:'https://www.aoyama.ac.jp/wp-content/uploads/2026/05/ad_exam2027_p145_p185_20260507_k2qL5.pdf',note:'Web出願登録1/18 23:00まで、書類1/21郵送必着。全学部日程は同一日。'},
+'中央大学|法学部|5学部共通選抜（3教科型）':{deadline:'2027-01-25',exam:'2027-02-09',result:'2027-02-20',enroll:'2027-03-01',url:'https://www.chuo-u.ac.jp/admission/',note:'出願締切1/25。5学部共通選抜（法・経済・商・文・総合政策）共通日程。'},
+'hosei|法学部|A方式入試（個別日程）':{deadline:'2027-01-25',exam:'2027-02-16',result:'',enroll:'',url:'https://nyushi.hosei.ac.jp/nyushi/seido/a/',note:'法学部Ⅱ日程（法律・政治）。合格発表・入学手続日は公式要項で確認。'}
 };
 function initCatalog(){
  const us=document.getElementById('catalogUniversity'), fs=document.getElementById('catalogFaculty'), ms=document.getElementById('catalogMethod');
@@ -139,27 +173,23 @@ function initCatalog(){
  function updateSchedule(){
   const item=admissionsCatalog.find(x=>x.id===us.value)||admissionsCatalog[0];
   const faculty=fs.value, method=ms.value;
-  const s=verifiedSchedules[item.id+'|'+faculty+'|'+method];
+  const s=verifiedSchedules[item.id+'|'+faculty+'|'+method]||verifiedSchedules[item.name+'|'+faculty+'|'+method];
   const box=document.getElementById('catalogSchedulePreview');
   if(s){
-   box.innerHTML='<div class="card" style="margin:0;background:#f8fafc"><b>公式確認済みの日程</b><div class="listrow"><span class="grow muted">出願締切</span><b>'+fmt(s.deadline)+'</b></div><div class="listrow"><span class="grow muted">試験日</span><b>'+(s.exam?fmt(s.exam):'試験なし／別途確認')+'</b></div><div class="listrow"><span class="grow muted">合格発表</span><b>'+fmt(s.result)+'</b></div><div class="listrow"><span class="grow muted">入学手続締切</span><b>'+(s.enroll?fmt(s.enroll):'未登録')+'</b></div><a href="'+s.url+'" target="_blank" rel="noopener">'+s.sourceLabel+' ↗</a></div>';
+   box.innerHTML='<div class="card" style="margin:0;background:#f8fafc"><b>公式要項で確認した日程</b><div class="listrow"><span class="grow muted">出願締切</span><b>'+fmt(s.deadline)+'</b></div><div class="listrow"><span class="grow muted">試験日</span><b>'+(s.exam?fmt(s.exam):'個別試験なし／要項確認')+'</b></div><div class="listrow"><span class="grow muted">合格発表</span><b>'+(s.result?fmt(s.result):'個別日程未登録')+'</b></div><div class="listrow"><span class="grow muted">入学手続締切</span><b>'+(s.enroll?fmt(s.enroll):'個別日程未登録')+'</b></div><p>'+esc(s.note||'')+'</p><a href="'+s.url+'" target="_blank" rel="noopener">公式募集要項を開く ↗</a></div>';
   }else{
-   box.innerHTML='<div class="card" style="margin:0"><b>日程データは確認中</b><p>この学部・方式の2027年度公式日程はまだデータベースに登録されていません。公式要項を確認できるまでは、日程を推測して入力しません。</p></div>';
+   box.innerHTML='<div class="card" style="margin:0"><b>この組合せの日程は未登録</b><p>学部・方式の選択肢は収録済みです。日程は公式要項の該当箇所を照合できた組合せだけ自動入力します。未確認の日付を推測して登録しません。</p></div>';
   }
  }
  us.onchange=update; fs.onchange=updateSchedule; ms.onchange=updateSchedule; update();
  document.getElementById('catalogAdd').onclick=()=>{
   const item=admissionsCatalog.find(x=>x.id===us.value);
   const faculty=fs.value, method=ms.value;
-  const schedule=verifiedSchedules[item.id+'|'+faculty+'|'+method];
-  if(!schedule){alert('この学部・方式の日程はまだ公式確認できていません。確認済みになるまで自動登録できません。');return;}
-  let u=data.universities.find(x=>x.name===item.name&&x.faculty===faculty&&(x.method===method||(item.id==='waseda'&&faculty==='国際教養学部'&&method==='一般選抜（共通テスト併用）'&&x.method==='共通テスト併用方式')));
-  if(u){
-   Object.assign(u,{deadline:schedule.deadline,exam:schedule.exam,result:schedule.result,enroll:schedule.enroll,sourceUrl:schedule.url,admissionYear:'2027',scheduleVerified:true});
-  }else{
-   u={id:Date.now(),name:item.name,faculty,method,deadline:schedule.deadline,exam:schedule.exam,result:schedule.result,enroll:schedule.enroll,status:'未着手',docs:[],sourceUrl:schedule.url,admissionYear:'2027',scheduleVerified:true};
-   data.universities.push(u);
-  }
+  const schedule=verifiedSchedules[item.id+'|'+faculty+'|'+method]||verifiedSchedules[item.name+'|'+faculty+'|'+method];
+  if(!schedule){alert('この学部・方式の日程はまだ公式確認できていません。公式要項を確認してから登録してください。');return;}
+  let u=data.universities.find(x=>x.name===item.name&&x.faculty===faculty&&(x.method===method||(item.id==='waseda'&&faculty==='国際教養学部'&&method==='一般選抜'&&x.method==='共通テスト併用方式')));
+  if(u){Object.assign(u,{method,deadline:schedule.deadline,exam:schedule.exam,result:schedule.result,enroll:schedule.enroll,sourceUrl:schedule.url,admissionYear:'2027',scheduleVerified:true,scheduleNote:schedule.note});}
+  else{u={id:Date.now(),name:item.name,faculty,method,deadline:schedule.deadline,exam:schedule.exam,result:schedule.result,enroll:schedule.enroll,status:'未着手',docs:[],sourceUrl:schedule.url,admissionYear:'2027',scheduleVerified:true,scheduleNote:schedule.note};data.universities.push(u);}
   syncUniversityEvents(u);activeUni=u.id;persist();show('universities');
  };
 }
