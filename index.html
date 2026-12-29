@@ -1536,7 +1536,7 @@ function renderDocuments(){
  if(!names.includes(activeDocsUniversity))activeDocsUniversity=names[0]||null;
  const shared=renderSharedDocs();
  if(!names.length){root.innerHTML=shared+'<div class="empty">大学を登録すると、大学別の書類がここに表示されます。</div>';return;}
- const tabs='<div class="university-tabs">'+names.map(n=>'<button class="secondary" style="'+(n===activeDocsUniversity?'background:#e8edf3;border-color:#c8d2dc':'')+'" onclick="activeDocsUniversity=\\''+esc(n).replace(/'/g,"&#39;")+'\\';renderDocuments()">'+esc(n)+'</button>').join('')+'</div>';
+ const tabs='<div class="university-tabs">'+names.map(n=>'<button class="secondary" style="'+(n===activeDocsUniversity?'background:#e8edf3;border-color:#c8d2dc':'')+'" data-university="'+esc(n)+'" onclick="setActiveDocsUniversity(this.dataset.university)">'+esc(n)+'</button>').join('')+'</div>';
  const apps=data.universities.filter(u=>u.name===activeDocsUniversity);
  const aggregate=new Map();
  apps.forEach(u=>(u.docs||[]).forEach(d=>{
@@ -1554,7 +1554,7 @@ function renderDocuments(){
   const count=d.faculties.length;
   const where=[...new Set(d.faculties)];
   const sharedLabel=d.shared?'<span class="pill">共通管理</span>':'<span class="pill">'+count+'方式で使用</span>';
-  const check=d.shared?'<span class="muted">上の共通書類で管理</span>':'<input type="checkbox" '+(allDone?'checked':'')+' onchange="toggleUniversityDoc(\\''+d.name.replace(/\\/g,'\\\\').replace(/'/g,"\\'")+'\\')">';
+  const check=d.shared?'<span class="muted">上の共通書類で管理</span>':'<input type="checkbox" '+(allDone?'checked':'')+' data-doc-name="'+esc(d.name)+'" onchange="toggleUniversityDoc(this.dataset.docName)">';
   return '<div class="listrow">'+check+'<div class="grow"><b>'+esc(d.name)+'</b>'+(d.kind?'<div class="muted">'+esc(d.kind)+'</div>':'')+(d.detail?'<div class="muted">'+esc(d.detail)+'</div>':'')+'<div class="muted">対象：'+esc(where.join('・'))+'</div></div>'+sharedLabel+'</div>';
  }).join('')+(list.length?'':'<div class="empty">この大学に登録された書類はありません。</div>')+'</div>';
  const source=admissionsCatalog.find(x=>x.name===activeDocsUniversity)?.url;
@@ -1579,6 +1579,7 @@ function renderDocuments(){
  const detailTable='<div class="card"><h2>学部別・必要書類の提出数</h2><p class="muted" style="font-size:12px">同じ書類を複数学部・方式で使う場合は、最初の該当行だけ枚数を表示し、2行目以降は「大学内共通」と表示します。出願登録を分けた場合の例外は上の大学別ルールを確認してください。</p>'+(source?'<p><a href="'+esc(source)+'" target="_blank" rel="noopener">公式募集要項 ↗</a></p>':'')+'<div style="overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch"><table class="doc-breakdown" style="border-collapse:separate;border-spacing:0;min-width:max-content;font-size:13px"><thead><tr><th style="position:sticky;left:0;z-index:3;background:var(--card,#fff);min-width:125px;max-width:150px;padding:10px;text-align:left;border-bottom:1px solid #ddd">学部・方式</th>'+docTypes.map(name=>'<th style="min-width:'+colWidth+';max-width:190px;white-space:normal;vertical-align:bottom;text-align:center;padding:10px 8px;border-bottom:1px solid #ddd;border-left:1px solid #eee">'+esc(name)+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div></div>';
  root.innerHTML=shared+tabs+summary+detailTable;
 }
+function setActiveDocsUniversity(name){activeDocsUniversity=name;renderDocuments();}
 function toggleUniversityDoc(name){
  const apps=data.universities.filter(u=>u.name===activeDocsUniversity);
  const matches=apps.flatMap(u=>(u.docs||[]).filter(d=>d.name===name&&!d.sharedKey));
