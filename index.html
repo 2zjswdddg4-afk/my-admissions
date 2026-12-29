@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f5f4f0">
+<meta name="theme-color" content="#ffffff">
 <title>My Admissions</title>
 <style>
 :root{--bg:#f5f4f0;--paper:#fff;--ink:#252a30;--muted:#747b83;--line:#e7e5df;--navy:#34485d;--green:#54866f;--red:#bd725e;--blue:#6389b7;--purple:#917ab1}
@@ -19,6 +19,25 @@ input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-ra
 .listrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.listrow:last-child{border-bottom:0}.listrow input[type=checkbox]{width:19px;height:19px;accent-color:var(--green);flex:0 0 auto}.listrow .grow{flex:1;min-width:0}.done{text-decoration:line-through;color:var(--muted)}
 .calendar-head{display:flex;justify-content:space-between;align-items:center;margin:16px 0}.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;width:100%;min-width:0}.weekday{text-align:center;color:var(--muted);font-size:11px;padding:7px 0}.day{display:block;width:100%;min-width:0;max-width:100%;min-height:68px;overflow:hidden;background:white;border:1px solid var(--line);border-radius:9px;padding:6px 4px;text-align:left;color:var(--ink);font-size:12px}.day.selected{outline:2px solid var(--blue);background:#f4f7fb}.day.today .num{font-weight:800;color:var(--blue)}.dot{width:6px;height:6px;border-radius:50%;display:inline-block;margin:3px 2px 0 0}.num{display:block}.eventline{display:block;width:100%;min-width:0;max-width:100%;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}.dot.deadline{background:var(--red)}.dot.exam{background:var(--blue)}.dot.result{background:var(--green)}.dot.enroll{background:var(--purple)}.university-tabs{display:flex;gap:7px;overflow:auto;padding-bottom:8px}.university-tabs button{white-space:nowrap}.empty{padding:20px;text-align:center;color:var(--muted);font-size:13px}
 @media(max-width:520px){.app{padding:18px 13px 90px}.brand{font-size:22px}nav button{font-size:11px;padding:10px 2px}.day{min-height:58px;padding:5px 3px}.eventline{font-size:8px}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}}
+
+/* Clean white minimalist theme */
+:root{--bg:#fff;--paper:#fff;--ink:#17191d;--muted:#737982;--line:#e9ebef;--navy:#202a38;--green:#43866b;--red:#c66b62;--blue:#527fbd;--purple:#8873ad;--shadow:0 5px 20px rgba(20,32,50,.035)}
+html,body{background:#fff;color:var(--ink);-webkit-font-smoothing:antialiased}
+.app{background:#fff}
+nav{background:#f5f6f8;border:1px solid #eceef1;border-radius:13px;gap:5px;padding:5px}
+nav button{color:#747b85;transition:background .2s ease,color .2s ease,transform .2s ease}
+nav button:active{transform:scale(.97)}
+nav button.active{background:#fff;color:#172033;box-shadow:0 1px 5px rgba(20,32,50,.08)}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.stat{background:#fff;border:1px solid var(--line);border-radius:13px}
+.primary{background:#202a38;box-shadow:none;border-radius:9px}
+.secondary{background:#fff;border-color:#e5e8ed;border-radius:9px}
+input,select{border-color:#e5e8ed;border-radius:9px;background:#fff}
+.day{background:#fff;border-color:#e9ebef;border-radius:8px}
+.day.selected{background:#f5f8fc;outline:1px solid #9aacc4}
+.pill{background:#f1f3f6;color:#536171}
+.progress{background:#eff1f3}
+
 </style>
 </head>
 <body>
