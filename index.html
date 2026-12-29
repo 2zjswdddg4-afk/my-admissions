@@ -62,6 +62,17 @@ input,select{border-color:#e5e8ed;border-radius:9px;background:#fff}
 </section>
 <section id="universities" class="view">
 <div class="row"><div><h1>大学・出願</h1><p>大学名・学部・入試方式・日程を自分で入力して管理。</p></div><button class="primary" id="newUniBtn">＋ 大学を追加</button></div>
+<div class="card" id="catalogCard">
+<h2>2027年度 入試要項データベース</h2>
+<p>大学と入試方式を選び、学部名を入力して公式要項を確認できます。日程は学部・方式ごとの違いがあるため、公式要項で確認したものだけ登録してください。</p>
+<div class="formgrid">
+<div><label>大学</label><select id="catalogUniversity"></select></div>
+<div><label>入試方式</label><select id="catalogMethod"></select></div>
+<div class="full"><label>学部・学科</label><input id="catalogFaculty" placeholder="例：国際教養学部"></div>
+<div class="full"><p id="catalogNote"></p><a id="catalogSource" href="#" target="_blank" rel="noopener">公式入試要項を開く ↗</a></div>
+</div>
+<div class="row" style="margin-top:14px"><span class="muted">登録後、日程・書類は大学ごとの画面で編集できます。</span><button class="primary" id="catalogAdd">この内容で登録</button></div>
+</div>
 <div class="card" id="uniForm" hidden><h2>大学情報</h2><div class="formgrid">
 <div><label>大学名</label><input id="uniName" placeholder="例：早稲田大学"></div><div><label>学部・学科</label><input id="uniFaculty" placeholder="例：国際教養学部"></div>
 <div class="full"><label>入試方式</label><input id="uniMethod" placeholder="例：一般選抜・共通テスト併用方式"><p>大学名・学部・方式・日程は、募集要項を確認して自分で入力してください。</p></div>
@@ -97,6 +108,35 @@ const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const fmt=s=>s?new Date(s+'T00:00:00').toLocaleDateString('ja-JP',{year:'numeric',month:'numeric',day:'numeric'}):'未設定';
 const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 function uniName(id){return data.universities.find(u=>u.id===Number(id))?.name||'大学未設定'}
+const admissionsCatalog = [
+{id:'waseda',name:'早稲田大学',url:'https://admission.waseda.jp/',note:'2027年度 一般選抜・大学入学共通テスト利用入試。学部ごとの方式・日程・科目は公式要項で確認。',methods:['一般選抜','大学入学共通テスト利用入試']},
+{id:'keio',name:'慶應義塾大学',url:'https://www.keio.ac.jp/ja/admissions/faculty/general-admissions-2027/',note:'2027年度 一般選抜。学部別の募集要項・科目・日程を公式ページで確認。',methods:['一般選抜']},
+{id:'sophia',name:'上智大学',url:'https://www.sophia.ac.jp/jpn/admissions/gakubu_ad/ippansenbatsu_gaiyou.html',note:'2027年度 一般選抜はTEAPスコア利用、学部学科試験・共通テスト併用、共通テスト利用の3方式。',methods:['TEAPスコア利用方式','学部学科試験・共通テスト併用方式','共通テスト利用方式']},
+{id:'rikkyo',name:'立教大学',url:'https://www.rikkyo.ac.jp/admissions/undergraduate/generalguideline/',note:'2027年度 一般入試・大学入学共通テスト利用入試。学部別の詳細は公式要項で確認。',methods:['一般入試','大学入学共通テスト利用入試']},
+{id:'meiji',name:'明治大学',url:'https://www.meiji.ac.jp/exam/information/guidelines/',note:'2027年度 学部別入学試験・全学部統一入学試験・大学入学共通テスト利用入学試験。出願期間は学部・方式により異なる。',methods:['学部別入学試験','全学部統一入学試験','大学入学共通テスト利用入学試験']},
+{id:'aoyama',name:'青山学院大学',url:'https://www.aoyama.ac.jp/admission/undergraduate/request/request.html',note:'2027年度 一般選抜・大学入学共通テスト利用入学者選抜。個別学部日程・全学部日程等の詳細は要項で確認。',methods:['一般選抜（個別学部日程）','一般選抜（全学部日程）','大学入学共通テスト利用入学者選抜']},
+{id:'chuo',name:'中央大学',url:'https://www.chuo-u.ac.jp/admission/',note:'2027年度 一般選抜。学部別・共通選抜等の試験方式と日程は公式要項で確認。',methods:['学部別選抜','5学部共通選抜','大学入学共通テスト利用選抜']},
+{id:'hosei',name:'法政大学',url:'https://nyushi.hosei.ac.jp/',note:'2027年度 一般選抜。A方式・T日程・英語外部試験利用・大学入学共通テスト利用等。',methods:['A方式入試（個別日程）','T日程入試（統一日程）','英語外部試験利用入試','大学入学共通テスト利用入試']}
+];
+function initCatalog(){
+ const us=document.getElementById('catalogUniversity'), ms=document.getElementById('catalogMethod');
+ us.innerHTML=admissionsCatalog.map(x=>'<option value="'+x.id+'">'+x.name+'</option>').join('');
+ function update(){
+  const item=admissionsCatalog.find(x=>x.id===us.value)||admissionsCatalog[0];
+  ms.innerHTML=item.methods.map(x=>'<option>'+x+'</option>').join('');
+  document.getElementById('catalogNote').textContent=item.note;
+  const a=document.getElementById('catalogSource');a.href=item.url;
+ }
+ us.onchange=update; update();
+ document.getElementById('catalogAdd').onclick=()=>{
+  const item=admissionsCatalog.find(x=>x.id===us.value);
+  const faculty=document.getElementById('catalogFaculty').value.trim();
+  if(!faculty){alert('学部・学科名を入力してください。');return;}
+  const u={id:Date.now(),name:item.name,faculty,method:ms.value,deadline:'',exam:'',result:'',enroll:'',status:'未着手',docs:[],sourceUrl:item.url,admissionYear:'2027'};
+  data.universities.push(u);syncUniversityEvents(u);activeUni=u.id;persist();show('universities');
+  document.getElementById('catalogFaculty').value='';
+ };
+}
 function render(){
 document.getElementById('uniCount').textContent=data.universities.length;document.getElementById('taskCount').textContent=data.tasks.filter(t=>!t.done).length;
 document.getElementById('homeApps').innerHTML=data.universities.length?data.universities.map(u=>{let n=u.docs.filter(d=>d.done).length;return `<div class="card" onclick="activeUni=${u.id};show('universities')" style="cursor:pointer"><div class="row"><b>${esc(u.name)}</b><span class="pill">${esc(u.status)}</span></div><p>${esc(u.faculty)} · ${esc(u.method)}</p><div class="row" style="margin-top:12px"><span class="muted">提出書類</span><span class="muted">${n}/${u.docs.length} 件</span></div><div class="progress"><span style="width:${u.docs.length?n/u.docs.length*100:0}%"></span></div></div>`}).join(''):'<div class="empty">大学を登録すると、ここに進捗が表示されます。</div>';
@@ -140,6 +180,7 @@ document.getElementById('newUniBtn').onclick=()=>{resetUniForm();document.getEle
 document.getElementById('saveUni').onclick=()=>{let name=document.getElementById('uniName').value.trim();if(!name)return alert('大学名を入力してください。');let values={name,faculty:document.getElementById('uniFaculty').value.trim(),method:document.getElementById('uniMethod').value.trim(),deadline:document.getElementById('uniDeadline').value,exam:document.getElementById('uniExam').value,result:document.getElementById('uniResult').value,enroll:document.getElementById('uniEnroll').value};let u;if(editingUniId!==null){u=data.universities.find(x=>x.id===editingUniId);Object.assign(u,values);}else{u={id:Date.now(),...values,status:'未着手',docs:[]};data.universities.push(u);}syncUniversityEvents(u);activeUni=u.id;document.getElementById('uniForm').hidden=true;resetUniForm();persist()};
 document.getElementById('newTaskBtn').onclick=()=>document.getElementById('taskForm').hidden=false;document.getElementById('cancelTask').onclick=()=>document.getElementById('taskForm').hidden=true;
 document.getElementById('saveTask').onclick=()=>{let name=document.getElementById('taskName').value.trim();if(!name)return alert('タスク名を入力してください。');data.tasks.push({id:Date.now(),name,date:document.getElementById('taskDate').value,uniId:Number(document.getElementById('taskUni').value)||null,done:false});document.getElementById('taskName').value='';document.getElementById('taskDate').value='';document.getElementById('taskForm').hidden=true;persist()};
+initCatalog();
 render();
 </script>
 </body></html>
