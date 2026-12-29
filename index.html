@@ -965,7 +965,7 @@ sophiaFacultiesOfficial.forEach(f=>{
 
 
 // 2027年度書類チェック：大学・方式ごとの違いを反映。確定要件は必ず各大学の当該年度要項で最終確認。
-function docItem(name,detail,kind='基本'){return {name,detail,kind,done:false};}
+function docItem(name,detail,kind='基本',quantity=null,unit='通'){return {name,detail,kind,quantity,unit,done:false};}
 function suggestedDocsFor(universityId,faculty,method){
  const m=String(method||''), f=String(faculty||'');
  const docs=[];
@@ -1001,9 +1001,12 @@ function suggestedDocsFor(universityId,faculty,method){
    docs.push(docItem('出願資格を証明する書類（調査書等）', '全学部日程・個別学部日程・共通テスト利用の各方式で、提出対象・発行日・厳封条件を要項で確認。'));
    docs.push(docItem('学部・方式別の追加書類', '英語資格証明書、志望理由書、活動報告書等は全学部一律ではない。志望学科・方式の出願書類一覧に該当するものだけ追加。','要項確認'));
  } else if(universityId==='chuo'){
-   docs.push(docItem('調査書または出願資格を証明する書類', '2027年度一般選抜は全員提出。出願資格に該当する証明書を提出。'));
-   if(/英語外部試験/.test(m)) docs.push(docItem('英語外部試験の証明書', '英語外部試験利用方式の出願者のみ提出。IELTSはAcademic Module（IELTS Online・One Skill Retake等の除外条件あり）など対象試験・有効期限・学部別スコア要件を確認。'));
-   docs.push(docItem('Web出願・郵送用書類', '出願書類は出願期間内に大学指定先へ送付。方式ごとの郵送期限・必要書類を要項で確認。'));
+   docs.push(docItem('調査書（または出願資格証明書類）', '全員提出。1回の出願で複数学部・学科・方式を併願する場合、調査書等は1通で可。厳封。', '必須',1,'通'));
+   if(/英語外部試験/.test(m)){
+     docs.push(docItem('IELTS Academic Test Report Form（TRF）', 'IELTS Academicのみ。IELTS Online・One Skill Retakeは不可。2025年1月6日〜2027年1月5日の受験分。原本またはコピーを提出。', '必須',1,'通'));
+     docs.push(docItem('IELTSスコア電子直送の手続完了画面', 'IELTS実施機関からChuo University／Admissions Sectionへ電子送信を依頼し、直送依頼完了画面を印刷して同封。', '必須',1,'枚'));
+   }
+   docs.push(docItem('Web出願・郵送用書類', 'Web出願登録後、検定料を支払い、出願書類を簡易書留で郵送。共通テスト成績請求チケットはWeb方式のため原則不要。'));
  } else if(universityId==='hosei'){
    docs.push(docItem('調査書等の出願資格証明書類', 'A方式・T日程・英語外部試験利用・共通テスト利用の方式別に、提出要否・通数・発行日・郵送方法を確認。'));
    if(/英語外部試験/.test(m)) docs.push(docItem('英語外部試験のスコア証明書', '英語外部試験利用入試の出願者のみ。IELTSを含む対象試験・Academic等の種類・有効期間・必要スコア・証明書提出方法は2027年度要項で確認。'));
@@ -1132,7 +1135,7 @@ function renderDocuments(){
    if(!matches.length)return '<td class="doc-matrix-empty">—</td>';
    const d=matches[0];
    const qty=d.quantity??d.count??d.pages??null;
-   const value=qty!==null&&qty!==''?esc(String(qty)):'要確認';
+   const value=qty!==null&&qty!==''?esc(String(qty)+(d.unit||'通')):'要確認';
    return '<td class="doc-matrix-cell"><span>'+value+'</span></td>';
   }).join('');
   return '<tr><th scope="row" class="doc-matrix-faculty"><b>'+esc(u.faculty)+'</b><small>'+esc(u.method)+'</small></th>'+cells+'</tr>';
