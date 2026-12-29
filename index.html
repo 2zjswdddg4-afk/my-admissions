@@ -93,8 +93,8 @@ const KEY='myAdmissionsData_v1';
 const today=new Date();today.setHours(0,0,0,0);
 let data=JSON.parse(localStorage.getItem(KEY)||'null')||{universities:[{id:1,name:'早稲田大学',faculty:'国際教養学部',method:'共通テスト併用方式',deadline:'',exam:'',result:'',enroll:'',status:'準備中',docs:[{name:'調査書',done:false},{name:'志望理由書',done:false},{name:'英語資格証明書',done:false},{name:'共通テスト成績請求票',done:false}]}],events:[],tasks:[]};
 data.universities ||= []; data.events ||= []; data.tasks ||= []; data.sharedDocs ||= [{key:'transcript',name:'調査書（大学共通）',done:false,note:'複数大学・学部で必要な場合も、共通の取得状況をここで一括管理。提出通数・再提出条件は各大学の要項を確認。'},{key:'ielts',name:'IELTS Academic 成績証明書（TRF / eTRF）',done:false,note:'IELTSを利用できる学部・方式に出願する場合のみ。Academic Module、必要スコア、有効期限、提出方法を大学ごとに確認。'}];
-// Migrate repeated documents into one shared checklist without losing their completion state.
-data.universities.forEach(u=>{u.docs ||= [];u.docs=u.docs.filter(d=>{if(/調査書/.test(d.name)){let x=data.sharedDocs.find(x=>x.key==='transcript');if(d.done)x.done=true;return false;}if(/IELTS|英語資格証明書|英語外部試験.*証明書/.test(d.name)){let x=data.sharedDocs.find(x=>x.key==='ielts');if(d.done)x.done=true;return false;}return true;});u.docs.unshift({name:'調査書（大学共通）',sharedKey:'transcript',done:false});});
+// Only the transcript is managed as a shared preparation item. English tests stay attached to the university/method that accepts them.
+data.universities.forEach(u=>{u.docs ||= [];u.docs=u.docs.filter(d=>{if(/調査書/.test(d.name)){let x=data.sharedDocs.find(x=>x.key==='transcript');if(d.done)x.done=true;return false;}return true;});u.docs.unshift({name:'調査書（取得状況）',sharedKey:'transcript',done:false});});
 let activeUni=data.universities[0]?.id||null,activeDocsUniversity=data.universities[0]?.name||null,viewMonth=new Date(today.getFullYear(),today.getMonth(),1),selectedDate=new Date(today);
 // University milestone dates are mirrored into calendar events. Keep manually-created events untouched.
 function syncUniversityEvents(u){
@@ -957,10 +957,72 @@ sophiaFacultiesOfficial.forEach(f=>{
  };
 });
 
-function suggestedDocsFor(universityId,faculty,method){const docs=[{name:'Web出願登録・入学志願票（募集要項で確認）',done:false},{name:'学部・入試方式固有の提出書類（募集要項で確認）',done:false}];if(method.includes('共通テスト')||method.includes('共テ'))docs.push({name:'共通テスト成績請求情報の登録・提供手続',done:false});if(method.includes('英語')||method.includes('TEAP')||(universityId==='waseda'&&faculty==='国際教養学部')||(universityId==='rikkyo'&&method==='一般入試'))docs.push({name:'IELTS Academic 成績証明書（利用条件・有効期限を要項で確認）',sharedKey:'ielts',done:false});return docs;}
-function ensureSharedDoc(key){let x=data.sharedDocs.find(d=>d.key===key);if(!x){x={key,name:key==='transcript'?'調査書（大学共通）':'IELTS Academic 成績証明書（TRF / eTRF）',done:false};data.sharedDocs.push(x);}return x;}
-function applyDocumentSuggestions(){data.universities.forEach(u=>{u.docs ||= [];if(!u.docs.some(d=>d.sharedKey==='transcript'))u.docs.unshift({name:'調査書（大学共通）',sharedKey:'transcript',done:false});const item=admissionsCatalog.find(x=>x.name===u.name);if(!item)return;const suggestions=suggestedDocsFor(item.id,u.faculty,u.method);suggestions.forEach(d=>{if(!u.docs.some(x=>x.name===d.name|| (d.sharedKey&&x.sharedKey===d.sharedKey)))u.docs.push(d);});if(u.docs.some(d=>d.sharedKey==='ielts'))ensureSharedDoc('ielts');});}
-function renderSharedDocs(){return '<div class="card"><h2>共通書類（大学をまたいで一括管理）</h2><p>同じ書類を複数の大学・学部で使う場合、ここで一度だけ準備状況を管理します。実際の提出通数・提出先ごとの条件は各大学の募集要項を確認してください。</p>'+data.sharedDocs.map(d=>'<div class="listrow"><input type="checkbox" '+(d.done?'checked':'')+' onchange="toggleSharedDoc(\''+d.key+'\')"><div class="grow"><b>'+esc(d.name)+'</b><div class="muted">'+esc(d.note||'該当する入試方式で利用する場合に準備')+'</div></div></div>').join('')+'</div>';}
+
+// 2027年度書類チェック：大学・方式ごとの違いを反映。確定要件は必ず各大学の当該年度要項で最終確認。
+function docItem(name,detail,kind='基本'){return {name,detail,kind,done:false};}
+function suggestedDocsFor(universityId,faculty,method){
+ const m=String(method||''), f=String(faculty||'');
+ const docs=[];
+ docs.push(docItem('Web出願登録内容・入学志願票', 'Web出願完了後に表示・印刷する書類。写真貼付や署名の要否、郵送要否は大学の指示に従う。'));
+ docs.push(docItem('調査書（高校発行）', '卒業見込者は発行日・記載学年の指定を確認。厳封のまま提出する大学がある。複数方式の併願で1通にまとめられるかは大学ごとの規定を確認。','共通候補'));
+ if(/共通テスト|共テ/.test(m)) docs.push(docItem('大学入学共通テストの成績請求・成績提供情報', '共通テスト出願サイトの情報・成績請求方法を確認。大学独自の提出票が必要か、Web登録のみかを方式別に確認。'));
+ if(universityId==='waseda'){
+   docs.push(docItem('入学検定料の支払確認', 'Web出願システムで支払状況を確認。原則として支払完了まで出願手続は完了しない。'));
+   if(f==='国際教養学部') docs.push(docItem('英語4技能試験スコア証明・大学への公式スコア送付', '国際教養学部の該当方式で英語4技能スコアを利用する場合。IELTSを使う場合は要項指定のAcademicスコア証明と試験実施団体からのスコアデータ直送手配を確認。提出要否は共テ併用／英語4技能利用の方式区分で照合。','方式該当時'));
+   else if(/英語4技能/.test(m)) docs.push(docItem('英語4技能試験スコア証明書', '対象学部・方式が指定する試験種別・有効期間・提出形式を確認。IELTSは学部が認める場合に限り利用。','方式該当時'));
+   if(/競技歴/.test(m)) docs.push(docItem('スポーツ競技歴調査書・競技成績証明書', '共通テスト＋競技歴方式の志願者のみ。大学所定様式を使用。','方式該当時'));
+   docs.push(docItem('学部・方式指定の追加書類', '志望理由書・活動記録等の有無を国際教養学部を含め該当学部の要項で確認。','要項確認'));
+ } else if(universityId==='keio'){
+   docs.push(docItem('出願資格を証明する書類（調査書等）', '一般選抜の複数学部併願でも調査書等は1通でよい旨を大学FAQで案内。卒業後年数等により代替書類が異なる。'));
+   docs.push(docItem('学部別の追加提出書類', '通常の一般選抜では学部別の提出書類・選考内容を要項で確認。慶應一般選抜は一律にIELTS提出を求める方式として扱わない。','要項確認'));
+ } else if(universityId==='sophia'){
+   if(m.includes('TEAP')){
+     docs.push(docItem('TEAP／TEAP CBT OFFICIAL SCORE REPORTのコピー', '4技能必須。2027年度一般選抜は2025年度・2026年度受験分が有効。Web出願時にRegistration ID（TEAP IDとは別）、受験年度・受験日・技能別スコアを入力し、本人宛OFFICIAL SCORE REPORTのコピーを他書類と郵送。','必須'));
+   } else if(m.includes('併用')){
+     docs.push(docItem('外国語外部検定試験スコア（任意提出する場合）', '学部学科試験・共通テスト併用方式では外国語外部検定試験結果を任意提出できる場合がある。利用可能な試験・換算条件・提出方法を学科別要項で確認。TEAP方式の必須書類と混同しない。','任意・条件付き'));
+   }
+   docs.push(docItem('主体性・多様性・協働性に関する経験等の入力', '全方式でWeb出願時に100〜500文字を入力。活動・留学・資格等。得点化はされず、参考資料として利用。'));
+   docs.push(docItem('出願書類郵送一式', 'Web出願登録だけでは出願完了しない。方式別の提出物を確認し、指定期限（2027年度TEAP方式は1/22消印有効）までに郵送。'));
+ } else if(universityId==='rikkyo'){
+   docs.push(docItem('出願資格を証明する書類（調査書等）', '一般入試・共通テスト利用入試の併願でも1通でよい。指定の郵送書類として提出。'));
+   if(/一般入試/.test(m)||/共通テスト/.test(m)) docs.push(docItem('英語資格・検定試験の証明書（利用する場合）', '英語資格スコアを利用する場合は証明書を郵送。複数方式・学部併願でも1通でよい。複数種類の資格を使う場合はそれぞれ提出。IELTSを利用する場合は対象方式・スコア有効期間を確認。','方式該当時'));
+   docs.push(docItem('入学志願票・宛名ラベル等', 'Web出願後に印刷。出願資格証明書等とともに大学指定の方法で郵送。'));
+ } else if(universityId==='meiji'){
+   docs.push(docItem('出願資格を証明する書類（調査書等）', '2027年度要項：卒業見込者は2026年10月1日以降発行、既卒者は卒業後発行。複数制度・学部の併願でも1通でよい。厳封。'));
+   if(/英語4技能/.test(m)||f==='商学部'||f==='経営学部'||f==='国際日本学部') docs.push(docItem('英語4技能資格・検定試験の証明書', '英語4技能を利用する対象学部・方式のみ。2027年度要項では原則2025年1月1日以降の受験分等の条件あり。IELTSを使う場合はAcademic Module等、学部別の対象試験・スコア要件・提出方法を照合。同一スコアを複数学部等で使う場合は1通でよい場合がある。','方式該当時'));
+   docs.push(docItem('Web出願で入力する主体性等の活動情報', 'Web出願画面で活動・経験等を入力。合否判定での扱いは当該年度要項を確認。'));
+ } else if(universityId==='aoyama'){
+   docs.push(docItem('出願資格を証明する書類（調査書等）', '全学部日程・個別学部日程・共通テスト利用の各方式で、提出対象・発行日・厳封条件を要項で確認。'));
+   docs.push(docItem('学部・方式別の追加書類', '英語資格証明書、志望理由書、活動報告書等は全学部一律ではない。志望学科・方式の出願書類一覧に該当するものだけ追加。','要項確認'));
+ } else if(universityId==='chuo'){
+   docs.push(docItem('調査書または出願資格を証明する書類', '2027年度一般選抜は全員提出。出願資格に該当する証明書を提出。'));
+   if(/英語外部試験/.test(m)) docs.push(docItem('英語外部試験の証明書', '英語外部試験利用方式の出願者のみ提出。IELTSはAcademic Module（IELTS Online・One Skill Retake等の除外条件あり）など対象試験・有効期限・学部別スコア要件を確認。'));
+   docs.push(docItem('Web出願・郵送用書類', '出願書類は出願期間内に大学指定先へ送付。方式ごとの郵送期限・必要書類を要項で確認。'));
+ } else if(universityId==='hosei'){
+   docs.push(docItem('調査書等の出願資格証明書類', 'A方式・T日程・英語外部試験利用・共通テスト利用の方式別に、提出要否・通数・発行日・郵送方法を確認。'));
+   if(/英語外部試験/.test(m)) docs.push(docItem('英語外部試験のスコア証明書', '英語外部試験利用入試の出願者のみ。IELTSを含む対象試験・Academic等の種類・有効期間・必要スコア・証明書提出方法は2027年度要項で確認。'));
+   docs.push(docItem('Web出願後に印刷する志願票・宛名票等', '出願登録・検定料支払後に印刷し、必要な郵送書類とともに提出。'));
+ }
+ return docs;
+}
+function ensureSharedDoc(key){
+ let x=data.sharedDocs.find(d=>d.key===key);
+ if(!x){x={key,name:key==='transcript'?'調査書（取得状況）':'IELTS Academic 成績証明書（利用する方式のみ）',done:false,note:key==='transcript'?'調査書の発行・受取状況を共通管理。大学ごとの必要通数・再提出条件は別途確認。':'IELTSは利用可能な大学・学部・方式に出願する場合だけ提出。全大学共通の必須書類ではありません。'};data.sharedDocs.push(x);}
+ return x;
+}
+function applyDocumentSuggestions(){
+ data.universities.forEach(u=>{
+  u.docs ||= [];
+  if(!u.docs.some(d=>d.sharedKey==='transcript'))u.docs.unshift({name:'調査書（取得状況）',sharedKey:'transcript',done:false});
+  const item=admissionsCatalog.find(x=>x.name===u.name);if(!item)return;
+  const suggestions=suggestedDocsFor(item.id,u.faculty,u.method);
+  suggestions.forEach(d=>{if(!u.docs.some(x=>x.name===d.name))u.docs.push(d);});
+ });
+}
+function renderSharedDocs(){
+ const d=data.sharedDocs.find(x=>x.key==='transcript')||ensureSharedDoc('transcript');
+ return '<div class="card"><h2>全大学共通で準備状況を管理</h2><p>ここでは取得・準備状況を一括管理します。実際の提出先・通数・提出期限は大学ごとに異なるため、下の大学別欄も確認してください。</p><div class="listrow"><input type="checkbox" '+(d.done?'checked':'')+' onchange="toggleSharedDoc(\'transcript\')"><div class="grow"><b>調査書の発行・受取</b><div class="muted">高校に発行依頼／受取済み。提出通数は大学ごとの要項に従う。</div></div></div></div>';
+}
 function initCatalog(){
  const us=document.getElementById('catalogUniversity'), fs=document.getElementById('catalogFaculty'), ms=document.getElementById('catalogMethod');
  us.innerHTML=admissionsCatalog.map(x=>'<option value="'+x.id+'">'+x.name+'</option>').join('');
@@ -1026,7 +1088,7 @@ function renderDocuments(){
  const apps=data.universities.filter(u=>u.name===activeDocsUniversity);
  const body=apps.map(u=>{
   const docs=u.docs||[];const required=docs.filter(d=>!d.sharedKey);const done=required.filter(d=>d.done).length;
-  return '<div class="card"><div class="row"><div><h2>'+esc(u.faculty)+'</h2><p>'+esc(u.method)+'</p></div><span class="pill">'+done+'/'+required.length+' 完了</span></div><div class="progress"><span style="width:'+(required.length?done/required.length*100:0)+'%"></span></div>'+docs.map((d,i)=>d.sharedKey?'<div class="listrow"><span class="pill">共通書類</span><div class="grow">'+esc(d.name)+'</div><span class="muted">上で一括管理</span></div>':'<div class="listrow"><input type="checkbox" '+(d.done?'checked':'')+' onchange="toggleDoc('+u.id+','+i+')"><div class="grow '+(d.done?'done':'')+'">'+esc(d.name)+'</div><button class="danger" onclick="deleteDoc('+u.id+','+i+')">削除</button></div>').join('')+'<div class="row" style="margin-top:12px"><input id="docInput'+u.id+'" placeholder="この方式の必要書類を追加"><button class="secondary" onclick="addDocFromInput('+u.id+')">追加</button></div></div>';
+  return '<div class="card"><div class="row"><div><h2>'+esc(u.faculty)+'</h2><p>'+esc(u.method)+'</p></div><span class="pill">'+done+'/'+required.length+' 完了</span></div><p class="muted">この方式に合わせた候補です。最終的な必須書類・提出期限は大学公式要項で照合してください。</p><div class="progress"><span style="width:'+(required.length?done/required.length*100:0)+'%"></span></div>'+docs.map((d,i)=>d.sharedKey?'<div class="listrow"><span class="pill">共通書類</span><div class="grow">'+esc(d.name)+'</div><span class="muted">上で一括管理</span></div>':'<div class="listrow"><input type="checkbox" '+(d.done?'checked':'')+' onchange="toggleDoc('+u.id+','+i+')"><div class="grow '+(d.done?'done':'')+'"><b>'+esc(d.name)+'</b>'+(d.kind?'<div class="muted">'+esc(d.kind)+'</div>':'')+(d.detail?'<div class="muted">'+esc(d.detail)+'</div>':'')+'</div><button class="danger" onclick="deleteDoc('+u.id+','+i+')">削除</button></div>').join('')+'<div class="row" style="margin-top:12px"><input id="docInput'+u.id+'" placeholder="この方式の必要書類を追加"><button class="secondary" onclick="addDocFromInput('+u.id+')">追加</button></div></div>';
  }).join('');
  root.innerHTML=shared+tabs+body;
 }
