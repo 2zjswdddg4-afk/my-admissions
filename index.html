@@ -1087,12 +1087,40 @@ function renderDocuments(){
  if(!names.length){root.innerHTML=shared+'<div class="empty">大学を登録すると、大学別の書類がここに表示されます。</div>';return;}
  const tabs='<div class="university-tabs">'+names.map(n=>'<button class="secondary" style="'+(n===activeDocsUniversity?'background:#e8edf3;border-color:#c8d2dc':'')+'" onclick="activeDocsUniversity=\''+esc(n).replace(/'/g,"&#39;")+'\';renderDocuments()">'+esc(n)+'</button>').join('')+'</div>';
  const apps=data.universities.filter(u=>u.name===activeDocsUniversity);
- const body=apps.map(u=>{
-  const docs=u.docs||[];const required=docs.filter(d=>!d.sharedKey);const done=required.filter(d=>d.done).length;
-  const source=admissionsCatalog.find(x=>x.name===u.name)?.url;
-  return '<div class="card"><div class="row"><div><h2>'+esc(u.faculty)+'</h2><p>'+esc(u.method)+'</p></div><span class="pill">'+done+'/'+required.length+' 完了</span></div><p class="muted">この方式に合わせた準備候補です。必須・任意の区分、提出期限、提出方法は学部・方式別の2027年度公式要項で最終確認してください。</p>'+(source?'<p><a href="'+esc(source)+'" target="_blank" rel="noopener">大学公式の募集要項・入試案内を開く ↗</a></p>':'')+'<div class="progress"><span style="width:'+(required.length?done/required.length*100:0)+'%"></span></div>'+docs.map((d,i)=>d.sharedKey?'<div class="listrow"><span class="pill">共通書類</span><div class="grow">'+esc(d.name)+'</div><span class="muted">上で一括管理</span></div>':'<div class="listrow"><input type="checkbox" '+(d.done?'checked':'')+' onchange="toggleDoc('+u.id+','+i+')"><div class="grow '+(d.done?'done':'')+'"><b>'+esc(d.name)+'</b>'+(d.kind?'<div class="muted">'+esc(d.kind)+'</div>':'')+(d.detail?'<div class="muted">'+esc(d.detail)+'</div>':'')+'</div><button class="danger" onclick="deleteDoc('+u.id+','+i+')">削除</button></div>').join('')+'<div class="row" style="margin-top:12px"><input id="docInput'+u.id+'" placeholder="この方式の必要書類を追加"><button class="secondary" onclick="addDocFromInput('+u.id+')">追加</button></div></div>';
+ const aggregate=new Map();
+ apps.forEach(u=>(u.docs||[]).forEach(d=>{
+  const key=d.name;
+  if(!aggregate.has(key))aggregate.set(key,{name:d.name,detail:d.detail||'',kind:d.kind||'',shared:!!d.sharedKey,occurrences:[],faculties:[]});
+  const x=aggregate.get(key);x.occurrences.push({uniId:u.id,done:!!d.done,sharedKey:d.sharedKey||null});x.faculties.push(u.faculty+'／'+u.method);
+  if(d.detail&&!x.detail)x.detail=d.detail;
+  if(d.kind&&!x.kind)x.kind=d.kind;
+  if(d.sharedKey)x.shared=true;
+ }));
+ const list=[...aggregate.values()].sort((a,b)=>(a.shared===b.shared? a.name.localeCompare(b.name,'ja') : a.shared?-1:1));
+ const summary='<div class="card"><h2>'+esc(activeDocsUniversity)+'｜必要書類まとめ</h2><p class="muted">登録している学部・入試方式の書類を重複なくまとめています。同じ書類が複数の学部で必要な場合も、ここでは一項目として表示します。</p>'+list.map(d=>{
+  const allDone=d.shared?false:d.occurrences.every(x=>x.done);
+  const count=d.faculties.length;
+  const where=[...new Set(d.faculties)];
+  const sharedLabel=d.shared?'<span class="pill">共通管理</span>':'<span class="pill">'+count+'方式で使用</span>';
+  const check=d.shared?'<span class="muted">上の共通書類で管理</span>':'<input type="checkbox" '+(allDone?'checked':'')+' onchange="toggleUniversityDoc(\''+d.name.replace(/\\/g,'\\\\').replace(/'/g,"\\'")+'\')">';
+  return '<div class="listrow">'+check+'<div class="grow"><b>'+esc(d.name)+'</b>'+(d.kind?'<div class="muted">'+esc(d.kind)+'</div>':'')+(d.detail?'<div class="muted">'+esc(d.detail)+'</div>':'')+'<div class="muted">対象：'+esc(where.join('・'))+'</div></div>'+sharedLabel+'</div>';
+ }).join('')+(list.length?'':'<div class="empty">この大学に登録された書類はありません。</div>')+'</div>';
+ const source=admissionsCatalog.find(x=>x.name===activeDocsUniversity)?.url;
+ const rows=apps.map(u=>{
+  const docs=(u.docs||[]);
+  const docHtml=docs.map(d=>'<div><b>'+esc(d.name)+'</b>'+(d.kind?'<div class="muted">'+esc(d.kind)+'</div>':'')+(d.detail?'<div class="muted">'+esc(d.detail)+'</div>':'')+'</div>').join('');
+  const done=docs.filter(d=>!d.sharedKey&&d.done).length, total=docs.filter(d=>!d.sharedKey).length;
+  return '<tr><td><b>'+esc(u.faculty)+'</b></td><td>'+esc(u.method)+'</td><td>'+ (docHtml||'—') +'</td><td>'+done+'/'+total+' 準備済み</td><td><div class="row" style="gap:6px"><input id="docInput'+u.id+'" placeholder="書類を追加" style="min-width:110px"><button class="secondary" onclick="addDocFromInput('+u.id+')">追加</button></div></td></tr>';
  }).join('');
- root.innerHTML=shared+tabs+body;
+ const detailTable='<div class="card"><h2>学部・入試方式ごとの必要書類</h2><p class="muted">上のまとめに表示した書類が、どの学部・方式で必要になるかを確認する表です。共通書類も該当する行に表示します。</p>'+(source?'<p><a href="'+esc(source)+'" target="_blank" rel="noopener">大学公式の募集要項・入試案内を開く ↗</a></p>':'')+'<div style="overflow-x:auto"><table class="doc-breakdown" style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left;padding:10px;border-bottom:1px solid #ddd">学部</th><th style="text-align:left;padding:10px;border-bottom:1px solid #ddd">入試方式</th><th style="text-align:left;padding:10px;border-bottom:1px solid #ddd">必要書類・内容</th><th style="text-align:left;padding:10px;border-bottom:1px solid #ddd">進捗</th><th style="text-align:left;padding:10px;border-bottom:1px solid #ddd">追加</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
+ root.innerHTML=shared+tabs+summary+detailTable;
+}
+function toggleUniversityDoc(name){
+ const apps=data.universities.filter(u=>u.name===activeDocsUniversity);
+ const matches=apps.flatMap(u=>(u.docs||[]).filter(d=>d.name===name&&!d.sharedKey));
+ const next=!matches.every(d=>d.done);
+ apps.forEach(u=>(u.docs||[]).forEach(d=>{if(d.name===name&&!d.sharedKey)d.done=next;}));
+ persist();
 }
 function addDocFromInput(id){const input=document.getElementById('docInput'+id);const v=input?.value.trim();if(!v)return;data.universities.find(u=>u.id===id).docs.push({name:v,done:false});persist()}
 function renderTasks(){let a=data.tasks.filter(t=>!t.done),b=data.tasks.filter(t=>t.done);const row=t=>`<div class="listrow"><input type="checkbox" ${t.done?'checked':''} onchange="toggleTask(${t.id})"><div class="grow ${t.done?'done':''}">${esc(t.name)}<div class="muted">${fmt(t.date)} · ${esc(uniName(t.uniId))}</div></div><button class="danger" onclick="deleteTask(${t.id})">削除</button></div>`;document.getElementById('openTasks').innerHTML=a.length?a.map(row).join(''):'<div class="empty">未完了タスクはありません。</div>';document.getElementById('doneTasks').innerHTML=b.length?b.map(row).join(''):'<div class="empty">完了済みタスクはありません。</div>'}
