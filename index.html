@@ -1023,9 +1023,9 @@ function applyDocumentSuggestions(){
  data.universities.forEach(u=>{
   u.docs ||= [];
   u.docs=u.docs.filter(d=>!['Web出願登録・入学志願票（募集要項で確認）','学部・入試方式固有の提出書類（募集要項で確認）','共通テスト成績請求情報の登録・提供手続'].includes(d.name));
-  if(item.id==='chuo')u.docs=u.docs.filter(d=>!['調査書または出願資格を証明する書類','英語外部試験の証明書'].includes(d.name));
   if(!u.docs.some(d=>d.sharedKey==='transcript'))u.docs.unshift({name:'調査書（取得状況）',sharedKey:'transcript',done:false});
   const item=admissionsCatalog.find(x=>x.name===u.name);if(!item)return;
+  if(item.id==='chuo')u.docs=u.docs.filter(d=>!['調査書または出願資格を証明する書類','英語外部試験の証明書'].includes(d.name));
   const suggestions=suggestedDocsFor(item.id,u.faculty,u.method);
   suggestions.forEach(d=>{if(!u.docs.some(x=>x.name===d.name))u.docs.push(d);});
   const lookupMethod=(item.id==='waseda'&&u.faculty==='国際教養学部'&&u.method==='共通テスト併用方式')?'一般選抜':u.method;
