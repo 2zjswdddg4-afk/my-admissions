@@ -159,6 +159,42 @@ const verifiedSchedules = {
 '中央大学|法学部|5学部共通選抜（3教科型）':{deadline:'2027-01-25',exam:'2027-02-09',result:'2027-02-20',enroll:'2027-03-01',url:'https://www.chuo-u.ac.jp/admission/',note:'出願締切1/25。5学部共通選抜（法・経済・商・文・総合政策）共通日程。'},
 'hosei|法学部|A方式入試（個別日程）':{deadline:'2027-01-25',exam:'2027-02-16',result:'',enroll:'',url:'https://nyushi.hosei.ac.jp/nyushi/seido/a/',note:'法学部Ⅱ日程（法律・政治）。合格発表・入学手続日は公式要項で確認。'}
 };
+// Fill in faculty combinations whose official calendar uses one common date.
+const sophiaAll=['神学部','文学部','総合人間科学部','法学部','経済学部','外国語学部','総合グローバル学部','理工学部'];
+sophiaAll.forEach(f=>{
+ const twoStage=['神学部','総合人間科学部'].includes(f);
+ verifiedSchedules['sophia|'+f+'|TEAPスコア利用方式']={
+  deadline:'2027-01-21',exam:'2027-02-06',result:twoStage?'2027-02-24':'2027-02-17',enroll:'2027-03-17',
+  url:'https://adm.sophia.ac.jp/jpn/gakubu_ippan_ad/date/',
+  note:'Web出願1/21まで、書類送付1/22消印有効。'+(twoStage?'神学科・心理学科・看護学科は第1次発表2/15、面接2/19、最終発表2/24。':'通常の最終合格発表2/17。')+'入学金支払期限3/2。'
+ };
+ verifiedSchedules['sophia|'+f+'|共通テスト利用方式（3教科型）']={
+  deadline:'2027-01-14',exam:'',result:twoStage?'2027-02-24':'2027-02-15',enroll:'2027-03-17',
+  url:'https://adm.sophia.ac.jp/jpn/gakubu_ippan_ad/date/',
+  note:'大学独自試験なし。Web出願1/14まで、書類送付1/15消印有効。'+(twoStage?'神学科・心理学科・看護学科は面接を含む2段階選抜。':'通常の合格発表2/15。')+'入学金支払期限は学科により2/24または3/2。'
+ };
+});
+['法学部','商学部','政治経済学部','文学部','理工学部','農学部','経営学部','情報コミュニケーション学部','国際日本学部','総合数理学部'].forEach(f=>{
+ verifiedSchedules['meiji|'+f+'|全学部統一入学試験']={
+  deadline:'2027-01-18',exam:'2027-02-05',result:'',enroll:'',
+  url:'https://www.meiji.ac.jp/exam/information/guidelines/2027-meiji_guidelines.pdf',
+  note:'全10学部共通の試験日。合格発表日・入学手続締切日は学部別の公式日程カレンダーを要確認。Web出願・書類は1/18消印有効。'
+ };
+});
+['文学部','教育人間科学部','経済学部','法学部','経営学部','国際政治経済学部','総合文化政策学部','理工学部','社会情報学部','地球社会共生学部','コミュニティ人間科学部','統計データサイエンス学環'].forEach(f=>{
+ verifiedSchedules['aoyama|'+f+'|一般選抜（全学部日程）']={
+  deadline:'2027-01-18',exam:'2027-02-07',result:'2027-02-15',enroll:'2027-02-22',
+  url:'https://www.aoyama.ac.jp/wp-content/uploads/2026/05/ad_exam2027_p145_p185_20260507_k2qL5.pdf',
+  note:'全学部日程の共通日程。Web出願登録1/18 23:00まで、出願書類1/21郵送必着。'
+ };
+});
+['法学部','経済学部','商学部','文学部','総合政策学部'].forEach(f=>{
+ verifiedSchedules['chuo|'+f+'|5学部共通選抜（3教科型）']={
+  deadline:'2027-01-25',exam:'2027-02-09',result:'2027-02-20',enroll:'2027-03-01',
+  url:'https://www.chuo-u.ac.jp/common_d/connect/admission/2027/youkou_pdf/02-08.pdf',
+  note:'5学部共通選抜。出願締切1/25、試験2/9、合格発表2/20、入学手続期限3/1。方式の型・書類条件は要項確認。'
+ };
+});
 function initCatalog(){
  const us=document.getElementById('catalogUniversity'), fs=document.getElementById('catalogFaculty'), ms=document.getElementById('catalogMethod');
  us.innerHTML=admissionsCatalog.map(x=>'<option value="'+x.id+'">'+x.name+'</option>').join('');
