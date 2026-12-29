@@ -1504,32 +1504,22 @@ function matrixDisplay(d){
  if(/証明写真データ/.test(name))return '写真データ';
  if(/共通テスト.*(成績請求|成績提供)|成績請求情報/.test(name))return 'Web手続';
  if(/成績請求チケット/.test(name))return '1枚';
- if(/封筒|印刷環境|宛名ラベル/.test(name))return '事前準備';
+ if(/封筒|印刷環境/.test(name))return '事前準備';
  if(/入学検定料|支払確認/.test(name))return 'Web決済';
- if(/志願票|郵送一式|郵送用書類/.test(name))return '印刷・郵送';
- if(/英語|TEAP|IELTS|TOEFL|スコア/.test(name)){
-  if(/任意/.test(kind)||/任意/.test(name))return '任意提出';
-  if(/条件|該当|要項/.test(kind)||/条件付き|利用する場合/.test(name))return '条件付き';
-  return '方式別';
+ if(/志願票|宛名ラベル|郵送用書類/.test(name))return '1式（印刷）';
+ if(/英語|TEAP|IELTS|TOEFL|スコア|証明書|成績証明|卒業証明|出願資格/.test(name)){
+  if(/任意/.test(kind)||/任意/.test(name))return '任意・1通';
+  if(/条件|該当|要項/.test(kind)||/条件付き|利用する場合/.test(name))return '条件付き・1通';
+  return '1通';
  }
  if(/条件|該当/.test(kind))return '条件付き';
  if(/任意/.test(kind))return '任意提出';
  if(/Web登録/.test(kind))return 'Web登録';
  if(/事前準備/.test(kind))return '事前準備';
- if(/必須/.test(kind))return '必須';
+ if(/必須/.test(kind))return '要項確認';
  if(/確認|要項/.test(kind))return '方式別';
- return '提出方法別';
+ return '要項確認';
 }
-const universityDocumentRules={
- waseda:'同一の出願で複数学部・学科・方式を併願する場合、出願資格証明書等は各1通。追加出願でも提出済み書類の再送は不要。出願書類は同じ封筒にまとめる。',
- keio:'複数学部に出願する場合も、調査書等の提出書類は1通でよい。',
- sophia:'調査書は複数方式・学科でも1通。同じ外部検定結果を複数方式で使う場合も1通。異なる検定結果を使う場合はそれぞれ提出。追加出願では追加分の志願票が必要。',
- rikkyo:'一般入試と共通テスト利用入試を併願しても調査書は1通。追加出願でも再提出不要。ただし別のマイページIDで出願する場合は再提出。',
- meiji:'複数の入試制度・学部を併願しても各必要書類は1通。追加出願でも提出済み書類の再送は不要。不足・未提出の書類だけ追加で送る。',
- aoyama:'同一UCAROアカウントでの出願登録につき調査書等は1通。追加出願でも共通書類は最も早い提出期限までに郵送。方式に応じた追加の英語資格証明書等は別途必要。',
- chuo:'複数学部・方式でも、1回のWeb出願につき各書類1通。追加出願を別登録した場合は出願番号ごとに別封筒。異なる英語外部試験証明書を学部別に使う場合も別出願となり、書類一式をそれぞれ提出。',
- hosei:'1回のインターネット出願で複数方式・学部をまとめた場合、調査書・出願書類は各1部。出願登録を複数回に分けた場合は登録回数分必要。'
-};
 function renderDocuments(){
  const root=document.getElementById('documentsContent');if(!root)return;
  const names=[...new Set(data.universities.map(u=>u.name))];
