@@ -1223,14 +1223,21 @@ function suggestedDocsFor(universityId,faculty,method){
  docs.push(docItem('証明写真データ（Web登録用）', '大学指定の撮影時期・ファイル形式・サイズ・背景・顔の向きを確認。紙写真の郵送が不要でも、Web登録用データが必要な場合がある。','Web登録'));
  if(/共通テスト|共テ/.test(m)) docs.push(docItem('大学入学共通テストの成績請求・成績提供情報', '共通テスト出願サイトの情報・成績請求方法を確認。大学独自の提出票が必要か、Web登録のみかを方式別に確認。'));
  if(universityId==='waseda'){
+   docs.push(docItem('UCARO会員登録', '2027年度一般選抜・共通テスト利用入試のWeb出願に必要。','事前準備'));
+   docs.push(docItem('学力の3要素に関する経験（100〜500字）', '高校生活で主体性を持って多様な人々と協働して学んだ活動・経験をWeb出願時に全員入力。事前に文章を準備。','必須'));
    docs.push(docItem('入学検定料の支払確認', 'Web出願システムで支払状況を確認。原則として支払完了まで出願手続は完了しない。'));
-   if(f==='国際教養学部') docs.push(docItem('英語4技能試験スコア証明・大学への公式スコア送付', '国際教養学部の該当方式で英語4技能スコアを利用する場合。IELTSを使う場合は要項指定のAcademicスコア証明と試験実施団体からのスコアデータ直送手配を確認。提出要否は共テ併用／英語4技能利用の方式区分で照合。','方式該当時'));
-   else if(/英語4技能/.test(m)) docs.push(docItem('英語4技能試験スコア証明書', '対象学部・方式が指定する試験種別・有効期間・提出形式を確認。IELTSは学部が認める場合に限り利用。','方式該当時'));
+   if(f==='国際教養学部'){
+     const required=/共通テスト/.test(m);
+     docs.push(docItem('英語4技能テストスコア証明書のコピー', '共通テスト＋英語4技能テスト利用方式は提出必須。一般選抜は任意提出で加点対象。英検は合格証明書（和文・英文）、CSEスコア証明書（和文）、個人成績表のいずれかのコピー。IELTSはTRFコピーに加え大学への電子スコア直送手配が必要。',required?'必須':'任意・加点対象',1,'通'));
+     docs.push(docItem('英語スコアデータ直送依頼完了書類', 'IELTS・TOEFL iBT・Cambridgeを利用する場合のみ。試験実施団体から早稲田大学へのデータ直送を依頼し、完了画面等を印刷して同封。英検は直送不要。','条件付き'));
+   } else if(/英語4技能/.test(m)) docs.push(docItem('英語4技能試験スコア証明書', '対象学部・方式が指定する試験種別・有効期間・提出形式を確認。IELTS等はスコア直送手配が必要な場合あり。','方式該当時'));
    if(/競技歴/.test(m)) docs.push(docItem('スポーツ競技歴調査書・競技成績証明書', '共通テスト＋競技歴方式の志願者のみ。大学所定様式を使用。','方式該当時'));
    docs.push(docItem('学部・方式指定の追加書類', '志望理由書・活動記録等の有無を国際教養学部を含め該当学部の要項で確認。','要項確認'));
  } else if(universityId==='keio'){
+   docs.push(docItem('主体性・多様性・協働性に関する入力（100〜500字）', 'Web出願時に全員入力。複数学部を併願しても同一出願内では1回の入力で適用される。追加出願時は再入力が必要。','必須'));
+   docs.push(docItem('角形2号封筒・印刷環境', '志願確認票・宛名ラベル・受験票等を印刷し、出願書類を速達・簡易書留で郵送するために準備。','事前準備'));
    docs.push(docItem('卒業証明書・成績証明書（調査書を発行できない場合）', '卒業後5年を経過するなど、調査書の発行ができない場合の代替書類。出願資格に応じた必要書類を要項で確認。','条件付き'));
-   docs.push(docItem('学部別の追加提出書類', '通常の一般選抜では学部別の提出書類・選考内容を要項で確認。慶應一般選抜は一律にIELTS提出を求める方式として扱わない。','要項確認'));
+   docs.push(docItem('学部別の追加提出書類', '通常の一般選抜では学部別の提出書類・選考内容を要項で確認。文学部で英語外部試験利用を選択する場合はスコア証明書が必要。','要項確認'));
  } else if(universityId==='sophia'){
    if(m.includes('TEAP')){
      docs.push(docItem('TEAP／TEAP CBT OFFICIAL SCORE REPORTのコピー', '4技能必須。2027年度一般選抜は2025年度・2026年度受験分が有効。Web出願時にRegistration ID（TEAP IDとは別）、受験年度・受験日・技能別スコアを入力し、本人宛OFFICIAL SCORE REPORTのコピーを他書類と郵送。','必須'));
@@ -1245,6 +1252,8 @@ function suggestedDocsFor(universityId,faculty,method){
    if(/一般入試/.test(m)||/共通テスト/.test(m)) docs.push(docItem('英語資格・検定試験の証明書（利用する場合）', '英語資格スコアを利用する場合は証明書を郵送。複数方式・学部併願でも1通でよい。複数種類の資格を使う場合はそれぞれ提出。IELTSを利用する場合は対象方式・スコア有効期間を確認。','方式該当時'));
    docs.push(docItem('入学志願票・宛名ラベル等', 'Web出願後に印刷。出願資格証明書等とともに大学指定の方法で郵送。'));
  } else if(universityId==='meiji'){
+   docs.push(docItem('UCARO会員登録・出願連携', '2027年度一般選抜のWeb出願・受験票・合否照会等に備えてUCAROの登録・連携状況を確認。','事前準備'));
+   docs.push(docItem('主体性等の活動情報入力', 'Web出願時に入力する活動・経験情報を事前準備。','必須'));
    docs.push(docItem('調査書の発行日・厳封状態の確認', '2027年度要項：卒業見込者は2026年10月1日以降発行。既卒者は卒業後発行。複数制度・学部の併願でも1通でよい。厳封。','確認事項'));
    if(/英語4技能/.test(m)||f==='商学部'||f==='経営学部'||f==='国際日本学部') docs.push(docItem('英語4技能資格・検定試験の証明書', '英語4技能を利用する対象学部・方式のみ。2027年度要項では原則2025年1月1日以降の受験分等の条件あり。IELTSを使う場合はAcademic Module等、学部別の対象試験・スコア要件・提出方法を照合。同一スコアを複数学部等で使う場合は1通でよい場合がある。','方式該当時'));
    docs.push(docItem('Web出願で入力する主体性等の活動情報', 'Web出願画面で活動・経験等を入力。合否判定での扱いは当該年度要項を確認。'));
@@ -1257,8 +1266,8 @@ function suggestedDocsFor(universityId,faculty,method){
    docs.push(docItem('UCARO会員登録', '2027年度一般選抜のWeb出願に必須。出願登録前に無料登録。','事前準備'));
    docs.push(docItem('調査書以外の出願資格証明書類（該当者のみ）', '通常の高校卒業見込者は共通管理の調査書を提出。別の出願資格で出願する場合は要項の該当書類を確認。','条件付き'));
    if(/英語外部試験/.test(m)){
-     docs.push(docItem('IELTS Academic Test Report Form（TRF）', 'IELTS Academicのみ。IELTS Online・One Skill Retakeは不可。2025年1月6日〜2027年1月5日の受験分。原本またはコピーを提出。', '必須',1,'通'));
-     docs.push(docItem('IELTSスコア電子直送の手続完了画面', 'IELTS実施機関からChuo University／Admissions Sectionへ電子送信を依頼し、直送依頼完了画面を印刷して同封。', '必須',1,'枚'));
+     docs.push(docItem('IELTS Academic Test Report Form（TRF）', 'IELTS Academicを利用する場合のみ。IELTS Online・One Skill Retakeは不可。2025年1月6日〜2027年1月5日の受験分。原本またはコピーを提出。英検を利用する場合は原則証明書の郵送不要。', '条件付き',1,'通'));
+     docs.push(docItem('IELTSスコア電子直送の手続完了画面', 'IELTS Academicを利用する場合のみ。IELTS実施機関からChuo University／Admissions Sectionへ電子送信を依頼し、直送依頼完了画面を印刷して同封。', '条件付き',1,'枚'));
    }
    docs.push(docItem('Web出願・郵送用書類', 'Web出願登録後、検定料を支払い、出願書類を簡易書留で郵送。共通テスト成績請求チケットはWeb方式のため原則不要。'));
  } else if(universityId==='hosei'){
