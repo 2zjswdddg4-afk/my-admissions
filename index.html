@@ -67,11 +67,12 @@ input,select{border-color:#e5e8ed;border-radius:9px;background:#fff}
 <p>大学と入試方式を選び、学部名を入力して公式要項を確認できます。日程は学部・方式ごとの違いがあるため、公式要項で確認したものだけ登録してください。</p>
 <div class="formgrid">
 <div><label>大学</label><select id="catalogUniversity"></select></div>
-<div><label>入試方式</label><select id="catalogMethod"></select></div>
-<div class="full"><label>学部・学科</label><input id="catalogFaculty" placeholder="例：国際教養学部"></div>
+<div><label>学部</label><select id="catalogFaculty"></select></div>
+<div class="full"><label>入試方式</label><select id="catalogMethod"></select></div>
 <div class="full"><p id="catalogNote"></p><a id="catalogSource" href="#" target="_blank" rel="noopener">公式入試要項を開く ↗</a></div>
+<div class="full" id="catalogSchedulePreview"></div>
 </div>
-<div class="row" style="margin-top:14px"><span class="muted">登録後、日程・書類は大学ごとの画面で編集できます。</span><button class="primary" id="catalogAdd">この内容で登録</button></div>
+<div class="row" style="margin-top:14px"><span class="muted">日程データが確認できた方式は自動入力します。</span><button class="primary" id="catalogAdd">日程を反映して登録</button></div>
 </div>
 <div class="card" id="uniForm" hidden><h2>大学情報</h2><div class="formgrid">
 <div><label>大学名</label><input id="uniName" placeholder="例：早稲田大学"></div><div><label>学部・学科</label><input id="uniFaculty" placeholder="例：国際教養学部"></div>
@@ -109,37 +110,62 @@ const fmt=s=>s?new Date(s+'T00:00:00').toLocaleDateString('ja-JP',{year:'numeric
 const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 function uniName(id){return data.universities.find(u=>u.id===Number(id))?.name||'大学未設定'}
 const admissionsCatalog = [
-{id:'waseda',name:'早稲田大学',url:'https://admission.waseda.jp/',note:'2027年度 一般選抜・大学入学共通テスト利用入試。学部ごとの方式・日程・科目は公式要項で確認。',methods:['一般選抜','大学入学共通テスト利用入試']},
-{id:'keio',name:'慶應義塾大学',url:'https://www.keio.ac.jp/ja/admissions/faculty/general-admissions-2027/',note:'2027年度 一般選抜。学部別の募集要項・科目・日程を公式ページで確認。',methods:['一般選抜']},
-{id:'sophia',name:'上智大学',url:'https://www.sophia.ac.jp/jpn/admissions/gakubu_ad/ippansenbatsu_gaiyou.html',note:'2027年度 一般選抜はTEAPスコア利用、学部学科試験・共通テスト併用、共通テスト利用の3方式。',methods:['TEAPスコア利用方式','学部学科試験・共通テスト併用方式','共通テスト利用方式']},
-{id:'rikkyo',name:'立教大学',url:'https://www.rikkyo.ac.jp/admissions/undergraduate/generalguideline/',note:'2027年度 一般入試・大学入学共通テスト利用入試。学部別の詳細は公式要項で確認。',methods:['一般入試','大学入学共通テスト利用入試']},
-{id:'meiji',name:'明治大学',url:'https://www.meiji.ac.jp/exam/information/guidelines/',note:'2027年度 学部別入学試験・全学部統一入学試験・大学入学共通テスト利用入学試験。出願期間は学部・方式により異なる。',methods:['学部別入学試験','全学部統一入学試験','大学入学共通テスト利用入学試験']},
-{id:'aoyama',name:'青山学院大学',url:'https://www.aoyama.ac.jp/admission/undergraduate/request/request.html',note:'2027年度 一般選抜・大学入学共通テスト利用入学者選抜。個別学部日程・全学部日程等の詳細は要項で確認。',methods:['一般選抜（個別学部日程）','一般選抜（全学部日程）','大学入学共通テスト利用入学者選抜']},
-{id:'chuo',name:'中央大学',url:'https://www.chuo-u.ac.jp/admission/',note:'2027年度 一般選抜。学部別・共通選抜等の試験方式と日程は公式要項で確認。',methods:['学部別選抜','5学部共通選抜','大学入学共通テスト利用選抜']},
-{id:'hosei',name:'法政大学',url:'https://nyushi.hosei.ac.jp/',note:'2027年度 一般選抜。A方式・T日程・英語外部試験利用・大学入学共通テスト利用等。',methods:['A方式入試（個別日程）','T日程入試（統一日程）','英語外部試験利用入試','大学入学共通テスト利用入試']}
+{id:'waseda',name:'早稲田大学',url:'https://admission.waseda.jp/',note:'2027年度の学部別入試情報。日程は学部・方式ごとに異なります。',faculties:['国際教養学部','政治経済学部','法学部','教育学部','商学部','社会科学部','文化構想学部','文学部','人間科学部','スポーツ科学部'],methods:['一般選抜','大学入学共通テスト利用入試']},
+{id:'keio',name:'慶應義塾大学',url:'https://www.keio.ac.jp/ja/admissions/faculty/examinations/general-admissions/',note:'2027年度一般選抜。学部別の募集要項・日程を公式ページで確認。',faculties:['文学部','経済学部','法学部','商学部','医学部','理工学部','総合政策学部','環境情報学部','看護医療学部','薬学部'],methods:['一般選抜']},
+{id:'sophia',name:'上智大学',url:'https://adm.sophia.ac.jp/jpn/gakubu_ippan_ad/date/',note:'2027年度一般選抜。方式ごとに出願期間・試験日・発表日が異なります。',faculties:['神学部','文学部','総合人間科学部','法学部','経済学部','外国語学部','総合グローバル学部','理工学部'],methods:['TEAPスコア利用方式','学部学科試験・共通テスト併用方式','共通テスト利用方式']},
+{id:'rikkyo',name:'立教大学',url:'https://www.rikkyo.ac.jp/admissions/undergraduate/generalguideline/',note:'2027年度一般入試・大学入学共通テスト利用入試。',faculties:['文学部','異文化コミュニケーション学部','経済学部','経営学部','理学部','社会学部','法学部','観光学部','コミュニティ福祉学部','現代心理学部','スポーツウエルネス学部','環境学部'],methods:['一般入試','大学入学共通テスト利用入試']},
+{id:'meiji',name:'明治大学',url:'https://www.meiji.ac.jp/exam/information/guidelines/',note:'2027年度学部別・全学部統一・共通テスト利用入試。',faculties:['法学部','商学部','政治経済学部','文学部','理工学部','農学部','経営学部','情報コミュニケーション学部','国際日本学部','総合数理学部'],methods:['学部別入学試験','全学部統一入学試験','大学入学共通テスト利用入学試験']},
+{id:'aoyama',name:'青山学院大学',url:'https://www.aoyama.ac.jp/admission/undergraduate/',note:'2027年度一般選抜・大学入学共通テスト利用入学者選抜。',faculties:['文学部','教育人間科学部','経済学部','法学部','経営学部','国際政治経済学部','総合文化政策学部','理工学部','社会情報学部','地球社会共生学部','コミュニティ人間科学部'],methods:['一般選抜（個別学部日程）','一般選抜（全学部日程）','大学入学共通テスト利用入学者選抜']},
+{id:'chuo',name:'中央大学',url:'https://www.chuo-u.ac.jp/admission/',note:'2027年度一般選抜。学部別・共通選抜等。',faculties:['法学部','経済学部','商学部','理工学部','文学部','総合政策学部','国際経営学部','国際情報学部'],methods:['学部別選抜','5学部共通選抜','大学入学共通テスト利用選抜']},
+{id:'hosei',name:'法政大学',url:'https://nyushi.hosei.ac.jp/',note:'2027年度一般選抜。A方式・T日程・英語外部試験利用・共通テスト利用等。',faculties:['法学部','文学部','経済学部','社会学部','経営学部','国際文化学部','人間環境学部','現代福祉学部','キャリアデザイン学部','GIS（グローバル教養学部）','スポーツ健康学部','情報科学部','デザイン工学部','理工学部','生命科学部'],methods:['A方式入試（個別日程）','T日程入試（統一日程）','英語外部試験利用入試','大学入学共通テスト利用入試']}
 ];
+// Only schedules checked against the official 2027 admissions information are stored here.
+// Dates are ISO YYYY-MM-DD. Unknown milestones intentionally remain blank.
+const verifiedSchedules = {
+'waseda|国際教養学部|一般選抜':{deadline:'2027-01-19',exam:'2027-02-13',result:'2027-02-21',enroll:'',url:'https://admission-ebro.w.waseda.jp/ebro/ug/sils_jp_2026/pageindices/index30.html',sourceLabel:'2027年度 国際教養学部 入試概要'},
+'waseda|国際教養学部|大学入学共通テスト利用入試':{deadline:'2027-01-19',exam:'',result:'2027-02-10',enroll:'',url:'https://admission-ebro.w.waseda.jp/ebro/ug/sils_jp_2026/pageindices/index31.html',sourceLabel:'2027年度 国際教養学部 入試概要'}
+};
 function initCatalog(){
- const us=document.getElementById('catalogUniversity'), ms=document.getElementById('catalogMethod');
+ const us=document.getElementById('catalogUniversity'), fs=document.getElementById('catalogFaculty'), ms=document.getElementById('catalogMethod');
  us.innerHTML=admissionsCatalog.map(x=>'<option value="'+x.id+'">'+x.name+'</option>').join('');
  function update(){
   const item=admissionsCatalog.find(x=>x.id===us.value)||admissionsCatalog[0];
+  fs.innerHTML=item.faculties.map(x=>'<option>'+x+'</option>').join('');
   ms.innerHTML=item.methods.map(x=>'<option>'+x+'</option>').join('');
   document.getElementById('catalogNote').textContent=item.note;
-  const a=document.getElementById('catalogSource');a.href=item.url;
+  document.getElementById('catalogSource').href=item.url;
+  updateSchedule();
  }
- us.onchange=update; update();
+ function updateSchedule(){
+  const item=admissionsCatalog.find(x=>x.id===us.value)||admissionsCatalog[0];
+  const faculty=fs.value, method=ms.value;
+  const s=verifiedSchedules[item.id+'|'+faculty+'|'+method];
+  const box=document.getElementById('catalogSchedulePreview');
+  if(s){
+   box.innerHTML='<div class="card" style="margin:0;background:#f8fafc"><b>公式確認済みの日程</b><div class="listrow"><span class="grow muted">出願締切</span><b>'+fmt(s.deadline)+'</b></div><div class="listrow"><span class="grow muted">試験日</span><b>'+(s.exam?fmt(s.exam):'試験なし／別途確認')+'</b></div><div class="listrow"><span class="grow muted">合格発表</span><b>'+fmt(s.result)+'</b></div><div class="listrow"><span class="grow muted">入学手続締切</span><b>'+(s.enroll?fmt(s.enroll):'未登録')+'</b></div><a href="'+s.url+'" target="_blank" rel="noopener">'+s.sourceLabel+' ↗</a></div>';
+  }else{
+   box.innerHTML='<div class="card" style="margin:0"><b>日程データは確認中</b><p>この学部・方式の2027年度公式日程はまだデータベースに登録されていません。公式要項を確認できるまでは、日程を推測して入力しません。</p></div>';
+  }
+ }
+ us.onchange=update; fs.onchange=updateSchedule; ms.onchange=updateSchedule; update();
  document.getElementById('catalogAdd').onclick=()=>{
   const item=admissionsCatalog.find(x=>x.id===us.value);
-  const faculty=document.getElementById('catalogFaculty').value.trim();
-  if(!faculty){alert('学部・学科名を入力してください。');return;}
-  const u={id:Date.now(),name:item.name,faculty,method:ms.value,deadline:'',exam:'',result:'',enroll:'',status:'未着手',docs:[],sourceUrl:item.url,admissionYear:'2027'};
-  data.universities.push(u);syncUniversityEvents(u);activeUni=u.id;persist();show('universities');
-  document.getElementById('catalogFaculty').value='';
+  const faculty=fs.value, method=ms.value;
+  const schedule=verifiedSchedules[item.id+'|'+faculty+'|'+method];
+  if(!schedule){alert('この学部・方式の日程はまだ公式確認できていません。確認済みになるまで自動登録できません。');return;}
+  let u=data.universities.find(x=>x.name===item.name&&x.faculty===faculty&&x.method===method);
+  if(u){
+   Object.assign(u,{deadline:schedule.deadline,exam:schedule.exam,result:schedule.result,enroll:schedule.enroll,sourceUrl:schedule.url,admissionYear:'2027',scheduleVerified:true});
+  }else{
+   u={id:Date.now(),name:item.name,faculty,method,deadline:schedule.deadline,exam:schedule.exam,result:schedule.result,enroll:schedule.enroll,status:'未着手',docs:[],sourceUrl:schedule.url,admissionYear:'2027',scheduleVerified:true};
+   data.universities.push(u);
+  }
+  syncUniversityEvents(u);activeUni=u.id;persist();show('universities');
  };
 }
 function render(){
 document.getElementById('uniCount').textContent=data.universities.length;document.getElementById('taskCount').textContent=data.tasks.filter(t=>!t.done).length;
-document.getElementById('homeApps').innerHTML=data.universities.length?data.universities.map(u=>{let n=u.docs.filter(d=>d.done).length;return `<div class="card" onclick="activeUni=${u.id};show('universities')" style="cursor:pointer"><div class="row"><b>${esc(u.name)}</b><span class="pill">${esc(u.status)}</span></div><p>${esc(u.faculty)} · ${esc(u.method)}</p>${u.sourceUrl?`<p><a href="${esc(u.sourceUrl)}" target="_blank" rel="noopener">2027年度 公式入試要項を確認 ↗</a></p>`:""}<div class="row" style="margin-top:12px"><span class="muted">提出書類</span><span class="muted">${n}/${u.docs.length} 件</span></div><div class="progress"><span style="width:${u.docs.length?n/u.docs.length*100:0}%"></span></div></div>`}).join(''):'<div class="empty">大学を登録すると、ここに進捗が表示されます。</div>';
+document.getElementById('homeApps').innerHTML=data.universities.length?data.universities.map(u=>{let n=u.docs.filter(d=>d.done).length;return `<div class="card" onclick="activeUni=${u.id};show('universities')" style="cursor:pointer"><div class="row"><b>${esc(u.name)}</b><span class="pill">${esc(u.status)}</span></div><p>${esc(u.faculty)} · ${esc(u.method)}</p>${u.sourceUrl?`<p><a href="${esc(u.sourceUrl)}" target="_blank" rel="noopener">公式入試日程・要項を確認 ↗</a></p>`:""}${u.sourceUrl?`<p><a href="${esc(u.sourceUrl)}" target="_blank" rel="noopener">2027年度 公式入試要項を確認 ↗</a></p>`:""}<div class="row" style="margin-top:12px"><span class="muted">提出書類</span><span class="muted">${n}/${u.docs.length} 件</span></div><div class="progress"><span style="width:${u.docs.length?n/u.docs.length*100:0}%"></span></div></div>`}).join(''):'<div class="empty">大学を登録すると、ここに進捗が表示されます。</div>';
 let future=data.events.filter(e=>e.date).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,4);document.getElementById('homeEvents').innerHTML=future.length?future.map(e=>`<div class="listrow"><span class="dot ${eventClass(e.type)}"></span><div class="grow"><b>${esc(e.name)}</b><div class="muted">${fmt(e.date)} · ${esc(uniName(e.uniId))}</div></div><span class="pill">${esc(e.type)}</span></div>`).join(''):'<div class="empty">予定はまだありません。</div>';
 let todo=data.tasks.filter(t=>!t.done).slice(0,4);document.getElementById('homeTasks').innerHTML=todo.length?todo.map(t=>`<div class="listrow"><input type="checkbox" onchange="toggleTask(${t.id})"><div class="grow">${esc(t.name)}<div class="muted">${fmt(t.date)} · ${esc(uniName(t.uniId))}</div></div></div>`).join(''):'<div class="empty">未完了タスクはありません。</div>';
 renderUni();renderTasks();renderSelects();renderCalendar();
