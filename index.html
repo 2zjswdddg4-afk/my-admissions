@@ -1013,6 +1013,7 @@ function ensureSharedDoc(key){
 function applyDocumentSuggestions(){
  data.universities.forEach(u=>{
   u.docs ||= [];
+  u.docs=u.docs.filter(d=>!['Web出願登録・入学志願票（募集要項で確認）','学部・入試方式固有の提出書類（募集要項で確認）','共通テスト成績請求情報の登録・提供手続'].includes(d.name));
   if(!u.docs.some(d=>d.sharedKey==='transcript'))u.docs.unshift({name:'調査書（取得状況）',sharedKey:'transcript',done:false});
   const item=admissionsCatalog.find(x=>x.name===u.name);if(!item)return;
   const suggestions=suggestedDocsFor(item.id,u.faculty,u.method);
