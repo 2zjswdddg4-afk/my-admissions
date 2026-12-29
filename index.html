@@ -1108,11 +1108,11 @@ function renderDocuments(){
  const source=admissionsCatalog.find(x=>x.name===activeDocsUniversity)?.url;
  const rows=apps.map(u=>{
   const docs=(u.docs||[]);
-  const docHtml=docs.map(d=>'<div><b>'+esc(d.name)+'</b>'+(d.kind?'<div class="muted">'+esc(d.kind)+'</div>':'')+(d.detail?'<div class="muted">'+esc(d.detail)+'</div>':'')+'</div>').join('');
+  const docHtml=docs.map(d=>'<div style="margin:2px 0">'+esc(d.name)+'</div>').join('');
   const done=docs.filter(d=>!d.sharedKey&&d.done).length, total=docs.filter(d=>!d.sharedKey).length;
-  return '<tr><td><b>'+esc(u.faculty)+'</b></td><td>'+esc(u.method)+'</td><td>'+ (docHtml||'—') +'</td><td>'+done+'/'+total+' 準備済み</td><td><div class="row" style="gap:6px"><input id="docInput'+u.id+'" placeholder="書類を追加" style="min-width:110px"><button class="secondary" onclick="addDocFromInput('+u.id+')">追加</button></div></td></tr>';
+  return '<tr><td><b>'+esc(u.faculty)+'</b></td><td>'+esc(u.method)+'</td><td>'+ (docHtml||'—') +'</td><td>'+done+'/'+total+'</td></tr>';
  }).join('');
- const detailTable='<div class="card"><h2>学部・入試方式ごとの必要書類</h2><p class="muted">上のまとめに表示した書類が、どの学部・方式で必要になるかを確認する表です。共通書類も該当する行に表示します。</p>'+(source?'<p><a href="'+esc(source)+'" target="_blank" rel="noopener">大学公式の募集要項・入試案内を開く ↗</a></p>':'')+'<div style="overflow-x:auto"><table class="doc-breakdown" style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left;padding:10px;border-bottom:1px solid #ddd">学部</th><th style="text-align:left;padding:10px;border-bottom:1px solid #ddd">入試方式</th><th style="text-align:left;padding:10px;border-bottom:1px solid #ddd">必要書類・内容</th><th style="text-align:left;padding:10px;border-bottom:1px solid #ddd">進捗</th><th style="text-align:left;padding:10px;border-bottom:1px solid #ddd">追加</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
+ const detailTable='<div class="card"><h2>学部・入試方式ごとの必要書類</h2>'+(source?'<p><a href="'+esc(source)+'" target="_blank" rel="noopener">公式募集要項 ↗</a></p>':'')+'<div style="overflow-x:auto"><table class="doc-breakdown" style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left;padding:8px;border-bottom:1px solid #ddd">学部</th><th style="text-align:left;padding:8px;border-bottom:1px solid #ddd">方式</th><th style="text-align:left;padding:8px;border-bottom:1px solid #ddd">必要書類</th><th style="text-align:left;padding:8px;border-bottom:1px solid #ddd">進捗</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
  root.innerHTML=shared+tabs+summary+detailTable;
 }
 function toggleUniversityDoc(name){
