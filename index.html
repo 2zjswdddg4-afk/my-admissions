@@ -1301,8 +1301,12 @@ function suggestedDocsFor(universityId,faculty,method){
    docs.push(docItem('学部・方式別の追加書類', '英語資格証明書、志望理由書、活動報告書等は全学部一律ではない。志望学科・方式の出願書類一覧に該当するものだけ追加。','要項確認'));
  } else if(universityId==='chuo'){
    docs.push(docItem('UCARO会員登録', '2027年度一般選抜のWeb出願に必須。出願登録前に無料登録。','事前準備'));
+   docs.push(docItem('主体性・多様性・協働性に関する入力（100〜500字）', 'Web出願時に全員入力。高校生活で主体性を持って多様な人々と協働して学んだ経験を事前に文章化。','必須'));
+   docs.push(docItem('角形2号封筒・宛名ラベル', '出願書類の郵送用。宛名ラベルは印刷。プリンタがない場合は必要事項を封筒に正確に転記。','事前準備'));
+
    docs.push(docItem('調査書以外の出願資格証明書類（該当者のみ）', '通常の高校卒業見込者は共通管理の調査書を提出。別の出願資格で出願する場合は要項の該当書類を確認。','条件付き'));
    if(/英語外部試験/.test(m)){
+     docs.push(docItem('英検デジタル証明書の取得手続', '英検を利用する場合はWeb出願時に受験者マイページの必要情報を入力してデジタル証明書を取得。原則として紙のスコア証明書の郵送は不要。','条件付き'));
      docs.push(docItem('IELTS Academic Test Report Form（TRF）', 'IELTS Academicを利用する場合のみ。IELTS Online・One Skill Retakeは不可。2025年1月6日〜2027年1月5日の受験分。原本またはコピーを提出。英検を利用する場合は原則証明書の郵送不要。', '条件付き',1,'通'));
      docs.push(docItem('IELTSスコア電子直送の手続完了画面', 'IELTS Academicを利用する場合のみ。IELTS実施機関からChuo University／Admissions Sectionへ電子送信を依頼し、直送依頼完了画面を印刷して同封。', '条件付き',1,'枚'));
    }
@@ -1330,7 +1334,7 @@ function applyDocumentSuggestions(){
   u.docs=u.docs.filter(d=>d.sharedKey!=='transcript'&&!/^調査書(?:$|（)/.test(d.name));
   const transcript=oldTranscript||{done:false};
   transcript.name='調査書（大学共通）';transcript.sharedKey='transcript';
-  if(['keio','rikkyo','meiji','chuo'].includes(item.id)){transcript.quantity=1;transcript.unit='通';transcript.detail='2027年度要項で1通と確認。複数方式・学部の併願時の扱いは各大学の出願単位に従う。';}
+  if(['keio','rikkyo','meiji','chuo'].includes(item.id)){transcript.quantity=1;transcript.unit=item.id==='keio'?'部':'通';transcript.detail=item.id==='keio'?'2027年度慶應義塾大学一般選抜要項で1部と確認。複数学部受験でも1部。':'2027年度要項で1通と確認。複数方式・学部の併願時の扱いは各大学の出願単位に従う。';}
   u.docs.unshift(transcript);
   if(transcript.done)ensureSharedDoc('transcript').done=true;
   if(item.id==='chuo')u.docs=u.docs.filter(d=>!['調査書または出願資格を証明する書類','英語外部試験の証明書'].includes(d.name));
