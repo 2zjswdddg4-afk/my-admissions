@@ -878,6 +878,47 @@ Object.entries(aoyamaCtTypes).forEach(([f,types])=>{
  });
 });
 
+
+// 上智大学：2027年度公式日程表に基づき、全学部の3方式を補完・統一。
+const sophiaOfficialUrl='https://adm.sophia.ac.jp/jpn/gakubu_ippan_ad/date/';
+const sophiaFacultiesOfficial=['神学部','文学部','総合人間科学部','法学部','経済学部','外国語学部','総合グローバル学部','理工学部'];
+sophiaFacultiesOfficial.forEach(f=>{
+ const twoStage=['神学部','総合人間科学部'].includes(f);
+ const teapResults=twoStage?['2027-02-15','2027-02-24']:['2027-02-17'];
+ verifiedSchedules['sophia|'+f+'|TEAPスコア利用方式']={
+  deadline:'2027-01-21',exam:'2027-02-06',result:twoStage?'2027-02-24':'2027-02-17',resultDates:teapResults,enroll:'2027-03-17',url:sophiaOfficialUrl,
+  note:'2027年度上智大学公式一般選抜日程。Web出願1/5〜1/21、書類送付1/22消印有効。TEAP方式の試験日は2/6。神学科・総合人間科学部心理学科・看護学科は第1次発表2/15、面接2/19、最終発表2/24。その他の学科は合格発表2/17。入学金支払期限3/2、手続締切3/17。'
+ };
+});
+const sophiaHeiyou={
+ '神学部':{exams:['2027-02-07'],results:['2027-02-15','2027-02-24'],note:'神学科2/7。第1次発表2/15、面接2/19、最終発表2/24。'},
+ '文学部':{exams:['2027-02-07','2027-02-08'],results:['2027-02-17','2027-02-19'],note:'学科別試験日：史・英文・ドイツ文は2/7、哲・国文・フランス文・新聞は2/8。発表は学科により2/17または2/19。'},
+ '総合人間科学部':{exams:['2027-02-07','2027-02-08'],results:['2027-02-17','2027-02-24'],note:'教育・社会・社会福祉・看護は2/7、心理は2/8。教育・社会・社会福祉は2/17発表。心理・看護は第1次発表2/15、面接2/19、最終発表2/24。'},
+ '法学部':{exams:['2027-02-09'],results:['2027-02-19'],note:'全学科2/9試験、2/19合格発表。'},
+ '経済学部':{exams:['2027-02-09','2027-02-10'],results:['2027-02-19'],note:'経済学科（文系受験）・経営学科数学選択は2/9、経営学科英語選択は2/10。合格発表2/19。'},
+ '外国語学部':{exams:['2027-02-10'],results:['2027-02-19'],note:'全学科2/10試験、2/19合格発表。'},
+ '総合グローバル学部':{exams:['2027-02-10'],results:['2027-02-20'],note:'総合グローバル学科2/10試験、2/20合格発表。'},
+ '理工学部':{exams:['2027-02-11'],results:['2027-02-24'],note:'全学科2/11試験、2/24合格発表。'}
+};
+Object.entries(sophiaHeiyou).forEach(([f,d])=>{
+ const twoStage=['神学部','総合人間科学部'].includes(f);
+ verifiedSchedules['sophia|'+f+'|学部学科試験・共通テスト併用方式']={
+  deadline:'2027-01-21',exam:d.exams[0],examDates:d.exams,result:d.results[d.results.length-1],resultDates:d.results,enroll:'2027-03-17',url:sophiaOfficialUrl,
+  note:'2027年度上智大学公式一般選抜日程。Web出願1/5〜1/21、書類送付1/22消印有効。'+d.note+' 入学金支払期限3/2、入学手続締切3/17。'
+ };
+});
+sophiaFacultiesOfficial.forEach(f=>{
+ const twoStage=['神学部','総合人間科学部'].includes(f);
+ const results=twoStage?['2027-02-15','2027-02-24']:['2027-02-15'];
+ verifiedSchedules['sophia|'+f+'|共通テスト利用方式（3教科型）']={
+  deadline:'2027-01-14',exam:'',result:twoStage?'2027-02-24':'2027-02-15',resultDates:results,enroll:'2027-03-17',url:sophiaOfficialUrl,
+  note:'2027年度上智大学公式一般選抜日程。Web出願1/5〜1/14、書類送付1/15消印有効。共通テスト利用方式のため個別試験なし。神学科・総合人間科学部心理学科・看護学科は第1次発表2/15、面接2/19、最終発表2/24。その他の学科は2/15発表。入学金支払期限は通常2/24（神・心理・看護は3/2）、入学手続締切3/17。'
+ };
+ verifiedSchedules['sophia|'+f+'|共通テスト利用方式（4教科型）']={
+  ...verifiedSchedules['sophia|'+f+'|共通テスト利用方式（3教科型）']
+ };
+});
+
 function initCatalog(){
  const us=document.getElementById('catalogUniversity'), fs=document.getElementById('catalogFaculty'), ms=document.getElementById('catalogMethod');
  us.innerHTML=admissionsCatalog.map(x=>'<option value="'+x.id+'">'+x.name+'</option>').join('');
