@@ -161,7 +161,7 @@ const verifiedSchedules = {
 'aoyama|経済学部|一般選抜（全学部日程）':{deadline:'2027-01-18',exam:'2027-02-07',result:'2027-02-15',enroll:'2027-02-22',url:'https://www.aoyama.ac.jp/wp-content/uploads/2026/05/ad_exam2027_p145_p185_20260507_k2qL5.pdf',note:'Web出願登録1/18 23:00まで、書類1/21郵送必着。全学部日程は同一日。'},
 'aoyama|経営学部|一般選抜（全学部日程）':{deadline:'2027-01-18',exam:'2027-02-07',result:'2027-02-15',enroll:'2027-02-22',url:'https://www.aoyama.ac.jp/wp-content/uploads/2026/05/ad_exam2027_p145_p185_20260507_k2qL5.pdf',note:'Web出願登録1/18 23:00まで、書類1/21郵送必着。全学部日程は同一日。'},
 '中央大学|法学部|5学部共通選抜（3教科型）':{deadline:'2027-01-25',exam:'2027-02-09',result:'2027-02-20',enroll:'2027-03-01',url:'https://www.chuo-u.ac.jp/admission/',note:'出願締切1/25。5学部共通選抜（法・経済・商・文・総合政策）共通日程。'},
-'hosei|法学部|A方式入試（個別日程）':{deadline:'2027-01-25',exam:'2027-02-16',result:'',enroll:'',url:'https://nyushi.hosei.ac.jp/nyushi/seido/a/',note:'法学部Ⅱ日程（法律・政治）。合格発表・入学手続日は公式要項で確認。'},
+'hosei|法学部|A方式入試（個別日程）':{deadline:'2027-02-03',exam:'2027-02-16',result:'2027-02-25',enroll:'2027-03-02',url:'https://www.guide.52school.com/export/sites/default/guidance/net-hosei/gid/pdf/hosei2027_youkou_all.pdf',note:'法学部Ⅱ日程（法律・政治）。出願締切2/3（消印有効）、合格発表2/25、入学手続締切3/2。'},
 'meiji|理工学部|全学部統一入学試験':{deadline:'2027-01-18',exam:'2027-02-05',result:'2027-02-15',enroll:'2027-02-24',url:'https://www.meiji.ac.jp/koho/guidebook/univ/guide2027_11admission.pdf',note:'2027年度公式日程表で確認。出願・入学手続は消印有効。'},
 'meiji|農学部|全学部統一入学試験':{deadline:'2027-01-18',exam:'2027-02-05',result:'2027-02-12',enroll:'2027-02-18',url:'https://www.meiji.ac.jp/koho/guidebook/univ/guide2027_11admission.pdf',note:'2027年度公式日程表で確認。出願・入学手続は消印有効。'},
 'meiji|経営学部|全学部統一入学試験':{deadline:'2027-01-18',exam:'2027-02-05',result:'2027-02-17',enroll:'2027-03-04',url:'https://www.meiji.ac.jp/koho/guidebook/univ/guide2027_11admission.pdf',note:'2027年度公式日程表で確認。出願・入学手続は消印有効。'},
@@ -1030,7 +1030,7 @@ function applyDocumentSuggestions(){
   const lookupMethod=(item.id==='waseda'&&u.faculty==='国際教養学部'&&u.method==='共通テスト併用方式')?'一般選抜':u.method;
   const schedule=verifiedSchedules[item.id+'|'+u.faculty+'|'+lookupMethod]||verifiedSchedules[item.name+'|'+u.faculty+'|'+lookupMethod];
   if(schedule){
-   if(!u.deadline)u.deadline=schedule.deadline||'';
+   if(!u.deadline||(item.id==='hosei'&&u.faculty==='法学部'&&u.method==='A方式入試（個別日程）'&&u.deadline==='2027-01-25'))u.deadline=schedule.deadline||'';
    if(!u.exam&&schedule.exam)u.exam=schedule.exam;
    if(!u.result&&schedule.result)u.result=schedule.result;
    if(!u.enroll&&schedule.enroll)u.enroll=schedule.enroll;
