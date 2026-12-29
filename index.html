@@ -1334,7 +1334,7 @@ function applyDocumentSuggestions(){
   u.docs=u.docs.filter(d=>d.sharedKey!=='transcript'&&!/^調査書(?:$|（)/.test(d.name));
   const transcript=oldTranscript||{done:false};
   transcript.name='調査書（大学共通）';transcript.sharedKey='transcript';
-  if(['keio','rikkyo','meiji','chuo'].includes(item.id)){transcript.quantity=1;transcript.unit=item.id==='keio'?'部':'通';transcript.detail=item.id==='keio'?'2027年度慶應義塾大学一般選抜要項で1部と確認。複数学部受験でも1部。':'2027年度要項で1通と確認。複数方式・学部の併願時の扱いは各大学の出願単位に従う。';}
+  {transcript.quantity=1;transcript.unit=item.id==='keio'?'部':'通';const transcriptNotes={waseda:'2027年度一般選抜・共テ利用入試。複数方式に出願する場合も出願書類は一つの封筒にまとめて郵送。調査書は1通を準備。',keio:'2027年度一般選抜要項で1部と確認。複数学部受験でも1部。',sophia:'2027年度一般選抜FAQで、複数方式・型・学科を併願しても1通と確認。',rikkyo:'2027年度一般入試・共通テスト利用入試FAQで1通と確認。',meiji:'2027年度要項で、複数制度・学部の併願でも1通と確認。',aoyama:'2027年度要項で同一UCAROアカウントの出願登録につき1通と確認。',chuo:'2027年度一般選抜要項で出願資格証明書類1通。',hosei:'2027年度FAQ：1回の出願登録で複数方式・学部をまとめる場合は1部。別々に登録する場合は登録回数分必要。'};transcript.detail=transcriptNotes[item.id]||'提出通数は2027年度募集要項に従う。';}
   u.docs.unshift(transcript);
   if(transcript.done)ensureSharedDoc('transcript').done=true;
   if(item.id==='chuo')u.docs=u.docs.filter(d=>!['調査書または出願資格を証明する書類','英語外部試験の証明書'].includes(d.name));
@@ -1438,6 +1438,30 @@ ${u.docs.map((d,i)=>`<div class="listrow">${d.sharedKey?'<span class="pill">共�
 <div class="section"><h2>出願状況</h2><select onchange="setStatus(${u.id},this.value)">${['未着手','準備中','出願済み','受験済み','合格','不合格','補欠'].map(s=>`<option ${u.status===s?'selected':''}>${s}</option>`).join('')}</select><p>書類の提出チェックとは独立して管理されます。</p></div>
 <div class="section"><h2>入学手続き</h2><p>入学手続きの期限：${fmt(u.enroll)}。必要事項はカレンダーとタスクに登録して管理できます。</p></div></div>`;
 }
+function matrixDisplay(d){
+ const name=String(d.name||''),kind=String(d.kind||'');
+ if(d.sharedKey==='transcript'||/調査書/.test(name))return '1通';
+ if(/主体性|学力の3要素|経験等の入力|活動情報入力|入力（/.test(name))return 'Web入力';
+ if(/UCARO|会員登録|出願連携/.test(name))return 'Web登録';
+ if(/証明写真データ/.test(name))return '写真データ';
+ if(/共通テスト.*(成績請求|成績提供)|成績請求情報/.test(name))return 'Web手続';
+ if(/成績請求チケット/.test(name))return '1枚';
+ if(/封筒|印刷環境|宛名ラベル/.test(name))return '事前準備';
+ if(/入学検定料|支払確認/.test(name))return 'Web決済';
+ if(/志願票|郵送一式|郵送用書類/.test(name))return '印刷・郵送';
+ if(/英語|TEAP|IELTS|TOEFL|スコア/.test(name)){
+  if(/任意/.test(kind)||/任意/.test(name))return '任意提出';
+  if(/条件|該当|要項/.test(kind)||/条件付き|利用する場合/.test(name))return '条件付き';
+  return '方式別';
+ }
+ if(/条件|該当/.test(kind))return '条件付き';
+ if(/任意/.test(kind))return '任意提出';
+ if(/Web登録/.test(kind))return 'Web登録';
+ if(/事前準備/.test(kind))return '事前準備';
+ if(/必須/.test(kind))return '必須';
+ if(/確認|要項/.test(kind))return '方式別';
+ return '提出方法別';
+}
 function renderDocuments(){
  const root=document.getElementById('documentsContent');if(!root)return;
  const names=[...new Set(data.universities.map(u=>u.name))];
@@ -1473,7 +1497,7 @@ function renderDocuments(){
    if(!matches.length)return '<td class="doc-matrix-empty">—</td>';
    const d=matches[0];
    const qty=d.quantity??d.count??d.pages??null;
-   const value=qty!==null&&qty!==''?esc(String(qty)+(d.unit||'通')):'要確認';
+   const value=qty!==null&&qty!==''?esc(String(qty)+(d.unit||'通')):esc(matrixDisplay(d));
    return '<td class="doc-matrix-cell"><span>'+value+'</span></td>';
   }).join('');
   return '<tr><th scope="row" class="doc-matrix-faculty"><b>'+esc(u.faculty)+'</b><small>'+esc(u.method)+'</small></th>'+cells+'</tr>';
