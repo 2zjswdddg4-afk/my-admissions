@@ -429,6 +429,30 @@ Object.entries(wasedaCommon).forEach(([faculty,d])=>{
   };
 });
 
+
+// Waseda method aliases: same official schedule, but keep the exact method labels shown in the selector.
+['国際教養学部'].forEach(f=>{
+  const s=verifiedSchedules['waseda|'+f+'|大学入学共通テスト利用入試'];
+  if(s)verifiedSchedules['waseda|'+f+'|共通テスト＋英語4技能テスト利用方式']={...s};
+});
+['スポーツ科学部'].forEach(f=>{
+  const s=verifiedSchedules['waseda|'+f+'|大学入学共通テスト利用入試'];
+  if(s)verifiedSchedules['waseda|'+f+'|共通テスト＋競技歴方式']={...s,note:s.note+' 競技歴調査書の提出条件・配点は公式要項を確認。'};
+});
+// 上智大学：TEAP・共テ利用に加え、学部学科試験・共通テスト併用方式の残りの学部も日程を登録。
+const sophiaExtraHeiyou={
+ '神学部':['2027-02-07','2027-02-24','神学科は第1次発表2/15、面接2/19、最終発表2/24。'],
+ '文学部':['','', '学科により試験日が2/7または2/8。合格発表日は学科別のため、学科選択後に公式日程を確認。'],
+ '総合人間科学部':['2027-02-07','2027-02-24','教育・社会・社会福祉は2/7、心理は2/8。看護は2/7。心理・看護は第1次発表2/15、面接2/19、最終発表2/24。']
+};
+Object.entries(sophiaExtraHeiyou).forEach(([faculty,d])=>{
+  verifiedSchedules['sophia|'+faculty+'|学部学科試験・共通テスト併用方式']={
+    deadline:'2027-01-21',exam:d[0],result:d[1],enroll:'2027-03-17',
+    url:'https://adm.sophia.ac.jp/jpn/gakubu_ippan_ad/date/',
+    note:'Web出願1/21まで、書類送付1/22消印有効。'+d[2]+' 入学金支払期限3/2、入学手続締切3/17。'
+  };
+});
+
 function initCatalog(){
  const us=document.getElementById('catalogUniversity'), fs=document.getElementById('catalogFaculty'), ms=document.getElementById('catalogMethod');
  us.innerHTML=admissionsCatalog.map(x=>'<option value="'+x.id+'">'+x.name+'</option>').join('');
@@ -446,7 +470,7 @@ function initCatalog(){
   const s=verifiedSchedules[item.id+'|'+faculty+'|'+method]||verifiedSchedules[item.name+'|'+faculty+'|'+method];
   const box=document.getElementById('catalogSchedulePreview');
   if(s){
-   box.innerHTML='<div class="card" style="margin:0;background:#f8fafc"><b>公式要項で確認した日程</b><div class="listrow"><span class="grow muted">出願締切</span><b>'+fmt(s.deadline)+'</b></div><div class="listrow"><span class="grow muted">試験日</span><b>'+(s.exam?fmt(s.exam):'個別試験なし／要項確認')+'</b></div><div class="listrow"><span class="grow muted">合格発表</span><b>'+(s.result?fmt(s.result):'個別日程未登録')+'</b></div><div class="listrow"><span class="grow muted">入学手続締切</span><b>'+(s.enroll?fmt(s.enroll):'個別日程未登録')+'</b></div><p>'+esc(s.note||'')+'</p><a href="'+s.url+'" target="_blank" rel="noopener">公式募集要項を開く ↗</a></div>';
+   box.innerHTML='<div class="card" style="margin:0;background:#f8fafc"><b>公式要項で確認した日程</b><div class="listrow"><span class="grow muted">出願締切</span><b>'+fmt(s.deadline)+'</b></div><div class="listrow"><span class="grow muted">試験日</span><b>'+(s.exam?fmt(s.exam):((method.includes('共通テスト')||method.includes('共テ'))?'個別試験なし':'学部・学科別日程／要項確認'))+'</b></div><div class="listrow"><span class="grow muted">合格発表</span><b>'+(s.result?fmt(s.result):'個別日程未登録')+'</b></div><div class="listrow"><span class="grow muted">入学手続締切</span><b>'+(s.enroll?fmt(s.enroll):'個別日程未登録')+'</b></div><p>'+esc(s.note||'')+'</p><a href="'+s.url+'" target="_blank" rel="noopener">公式募集要項を開く ↗</a></div>';
   }else{
    box.innerHTML='<div class="card" style="margin:0"><b>この組合せの日程は未登録</b><p>学部・方式の選択肢は収録済みです。日程は公式要項の該当箇所を照合できた組合せだけ自動入力します。未確認の日付を推測して登録しません。</p></div>';
   }
