@@ -153,7 +153,7 @@ function initCatalog(){
   const faculty=fs.value, method=ms.value;
   const schedule=verifiedSchedules[item.id+'|'+faculty+'|'+method];
   if(!schedule){alert('この学部・方式の日程はまだ公式確認できていません。確認済みになるまで自動登録できません。');return;}
-  let u=data.universities.find(x=>x.name===item.name&&x.faculty===faculty&&x.method===method);
+  let u=data.universities.find(x=>x.name===item.name&&x.faculty===faculty&&(x.method===method||(item.id==='waseda'&&faculty==='国際教養学部'&&method==='一般選抜（共通テスト併用）'&&x.method==='共通テスト併用方式')));
   if(u){
    Object.assign(u,{deadline:schedule.deadline,exam:schedule.exam,result:schedule.result,enroll:schedule.enroll,sourceUrl:schedule.url,admissionYear:'2027',scheduleVerified:true});
   }else{
