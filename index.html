@@ -1219,9 +1219,8 @@ function docItem(name,detail,kind='基本',quantity=null,unit='通'){return {nam
 function suggestedDocsFor(universityId,faculty,method){
  const m=String(method||''), f=String(faculty||'');
  const docs=[];
- docs.push(docItem('Web出願登録内容・入学志願票', 'Web出願完了後に表示・印刷する書類。写真貼付や署名の要否、郵送要否は大学の指示に従う。'));
+ docs.push(docItem('Web出願登録内容・入学志願票', 'Web出願完了後に表示・印刷する書類。郵送要否・印刷方法は大学ごとの指示に従う。'));
  docs.push(docItem('証明写真データ（Web登録用）', '大学指定の撮影時期・ファイル形式・サイズ・背景・顔の向きを確認。紙写真の郵送が不要でも、Web登録用データが必要な場合がある。','Web登録'));
- docs.push(docItem('調査書（高校発行）', '卒業見込者は発行日・記載学年の指定を確認。厳封のまま提出する大学がある。複数方式の併願で1通にまとめられるかは大学ごとの規定を確認。','共通候補'));
  if(/共通テスト|共テ/.test(m)) docs.push(docItem('大学入学共通テストの成績請求・成績提供情報', '共通テスト出願サイトの情報・成績請求方法を確認。大学独自の提出票が必要か、Web登録のみかを方式別に確認。'));
  if(universityId==='waseda'){
    docs.push(docItem('入学検定料の支払確認', 'Web出願システムで支払状況を確認。原則として支払完了まで出願手続は完了しない。'));
@@ -1230,7 +1229,7 @@ function suggestedDocsFor(universityId,faculty,method){
    if(/競技歴/.test(m)) docs.push(docItem('スポーツ競技歴調査書・競技成績証明書', '共通テスト＋競技歴方式の志願者のみ。大学所定様式を使用。','方式該当時'));
    docs.push(docItem('学部・方式指定の追加書類', '志望理由書・活動記録等の有無を国際教養学部を含め該当学部の要項で確認。','要項確認'));
  } else if(universityId==='keio'){
-   docs.push(docItem('出願資格を証明する書類（調査書等）', '一般選抜の複数学部併願でも調査書等は1通でよい旨を大学FAQで案内。卒業後年数等により代替書類が異なる。'));
+   docs.push(docItem('卒業証明書・成績証明書（調査書を発行できない場合）', '卒業後5年を経過するなど、調査書の発行ができない場合の代替書類。出願資格に応じた必要書類を要項で確認。','条件付き'));
    docs.push(docItem('学部別の追加提出書類', '通常の一般選抜では学部別の提出書類・選考内容を要項で確認。慶應一般選抜は一律にIELTS提出を求める方式として扱わない。','要項確認'));
  } else if(universityId==='sophia'){
    if(m.includes('TEAP')){
@@ -1242,25 +1241,28 @@ function suggestedDocsFor(universityId,faculty,method){
    if(/共通テスト/.test(m))docs.push(docItem('共通テスト成績請求情報の登録・提供', '共通テスト利用方式・併用方式の対象者。Web上の成績提供手続を出願要項に従って完了。'));
    docs.push(docItem('出願書類郵送一式', 'Web出願登録だけでは出願完了しない。方式別の提出物を確認し、指定期限（2027年度TEAP方式は1/22消印有効）までに郵送。'));
  } else if(universityId==='rikkyo'){
-   docs.push(docItem('出願資格を証明する書類（調査書等）', '一般入試・共通テスト利用入試の併願でも1通でよい。指定の郵送書類として提出。'));
+   docs.push(docItem('調査書が発行されない場合の出願資格証明書', '調査書以外の出願資格証明書類が必要な志願者のみ。通常の高校卒業見込者は共通管理の調査書を確認。','条件付き'));
    if(/一般入試/.test(m)||/共通テスト/.test(m)) docs.push(docItem('英語資格・検定試験の証明書（利用する場合）', '英語資格スコアを利用する場合は証明書を郵送。複数方式・学部併願でも1通でよい。複数種類の資格を使う場合はそれぞれ提出。IELTSを利用する場合は対象方式・スコア有効期間を確認。','方式該当時'));
    docs.push(docItem('入学志願票・宛名ラベル等', 'Web出願後に印刷。出願資格証明書等とともに大学指定の方法で郵送。'));
  } else if(universityId==='meiji'){
-   docs.push(docItem('出願資格を証明する書類（調査書等）', '2027年度要項：卒業見込者は2026年10月1日以降発行、既卒者は卒業後発行。複数制度・学部の併願でも1通でよい。厳封。'));
+   docs.push(docItem('調査書の発行日・厳封状態の確認', '2027年度要項：卒業見込者は2026年10月1日以降発行。既卒者は卒業後発行。複数制度・学部の併願でも1通でよい。厳封。','確認事項'));
    if(/英語4技能/.test(m)||f==='商学部'||f==='経営学部'||f==='国際日本学部') docs.push(docItem('英語4技能資格・検定試験の証明書', '英語4技能を利用する対象学部・方式のみ。2027年度要項では原則2025年1月1日以降の受験分等の条件あり。IELTSを使う場合はAcademic Module等、学部別の対象試験・スコア要件・提出方法を照合。同一スコアを複数学部等で使う場合は1通でよい場合がある。','方式該当時'));
    docs.push(docItem('Web出願で入力する主体性等の活動情報', 'Web出願画面で活動・経験等を入力。合否判定での扱いは当該年度要項を確認。'));
  } else if(universityId==='aoyama'){
-   docs.push(docItem('出願資格を証明する書類（調査書等）', '全学部日程・個別学部日程・共通テスト利用の各方式で、提出対象・発行日・厳封条件を要項で確認。'));
+   docs.push(docItem('UCARO会員登録', '2027年度一般選抜・共通テスト利用入学者選抜の出願に必須。出願前に無料登録。','事前準備'));
+   docs.push(docItem('入学検定料の支払い・出願書類の簡易書留速達郵送', 'Web登録だけでは出願完了しない。検定料支払後、出願書類を郵送。共テ利用は書類1/19必着、全学部日程は1/21必着、個別学部日程は1/22必着。','必須'));
+   docs.push(docItem('調査書の提出条件確認', '全学部日程・個別学部日程・共通テスト利用の各方式で、提出対象・発行日・厳封条件を要項で確認。','確認事項'));
    docs.push(docItem('学部・方式別の追加書類', '英語資格証明書、志望理由書、活動報告書等は全学部一律ではない。志望学科・方式の出願書類一覧に該当するものだけ追加。','要項確認'));
  } else if(universityId==='chuo'){
-   docs.push(docItem('調査書（または出願資格証明書類）', '全員提出。1回の出願で複数学部・学科・方式を併願する場合、調査書等は1通で可。厳封。', '必須',1,'通'));
+   docs.push(docItem('UCARO会員登録', '2027年度一般選抜のWeb出願に必須。出願登録前に無料登録。','事前準備'));
+   docs.push(docItem('調査書以外の出願資格証明書類（該当者のみ）', '通常の高校卒業見込者は共通管理の調査書を提出。別の出願資格で出願する場合は要項の該当書類を確認。','条件付き'));
    if(/英語外部試験/.test(m)){
      docs.push(docItem('IELTS Academic Test Report Form（TRF）', 'IELTS Academicのみ。IELTS Online・One Skill Retakeは不可。2025年1月6日〜2027年1月5日の受験分。原本またはコピーを提出。', '必須',1,'通'));
      docs.push(docItem('IELTSスコア電子直送の手続完了画面', 'IELTS実施機関からChuo University／Admissions Sectionへ電子送信を依頼し、直送依頼完了画面を印刷して同封。', '必須',1,'枚'));
    }
    docs.push(docItem('Web出願・郵送用書類', 'Web出願登録後、検定料を支払い、出願書類を簡易書留で郵送。共通テスト成績請求チケットはWeb方式のため原則不要。'));
  } else if(universityId==='hosei'){
-   docs.push(docItem('調査書等の出願資格証明書類', 'A方式・T日程・英語外部試験利用・共通テスト利用の方式別に、提出要否・通数・発行日・郵送方法を確認。'));
+   docs.push(docItem('調査書以外の出願資格証明書類（該当者のみ）', '通常の高校卒業見込者は共通管理の調査書を提出。別の出願資格で出願する場合は要項の該当書類を確認。','条件付き'));
    if(/英語外部試験/.test(m)) docs.push(docItem('英語外部試験のスコア証明書', '英語外部試験利用入試の出願者のみ。IELTSを含む対象試験・Academic等の種類・有効期間・必要スコア・証明書提出方法は2027年度要項で確認。'));
    if(/共通テスト利用/.test(m))docs.push(docItem('大学入学共通テスト成績請求チケット', 'B方式・C方式の出願者は、共通テスト成績請求チケットを志願書に貼付する。','必須'));
    docs.push(docItem('Web出願後に印刷する志願票・宛名票等', '出願登録・検定料支払後に印刷し、必要な郵送書類とともに提出。'));
@@ -1278,6 +1280,12 @@ function applyDocumentSuggestions(){
   u.docs=u.docs.filter(d=>!['Web出願登録・入学志願票（募集要項で確認）','学部・入試方式固有の提出書類（募集要項で確認）','共通テスト成績請求情報の登録・提供手続'].includes(d.name));
   if(!u.docs.some(d=>d.sharedKey==='transcript'))u.docs.unshift({name:'調査書（取得状況）',sharedKey:'transcript',done:false});
   const item=admissionsCatalog.find(x=>x.name===u.name);if(!item)return;
+  const oldTranscript=u.docs.find(d=>d.sharedKey==='transcript'||/調査書/.test(d.name));
+  u.docs=u.docs.filter(d=>d.sharedKey!=='transcript'&&!/調査書/.test(d.name));
+  const transcript=oldTranscript||{done:false};
+  transcript.name='調査書（大学共通）';transcript.sharedKey='transcript';
+  if(['keio','rikkyo','meiji','chuo'].includes(item.id)){transcript.quantity=1;transcript.unit='通';transcript.detail='2027年度要項で1通と確認。複数方式・学部の併願時の扱いは各大学の出願単位に従う。';}
+  u.docs.unshift(transcript);
   if(item.id==='chuo')u.docs=u.docs.filter(d=>!['調査書または出願資格を証明する書類','英語外部試験の証明書'].includes(d.name));
   const suggestions=suggestedDocsFor(item.id,u.faculty,u.method);
   suggestions.forEach(d=>{if(!u.docs.some(x=>x.name===d.name))u.docs.push(d);});
