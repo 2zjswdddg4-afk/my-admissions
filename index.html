@@ -298,6 +298,39 @@ aoyamaFaculties.forEach(f=>{
   });
 });
 
+
+// 中央大学 2027年度：学部別選抜の試験日（公式一般選抜要項）。
+// 複数日程・方式が混在する学部は、学科・方式別の確認が必要な旨を明示。
+const chuoExamDates = {
+ '法学部':['2027-02-12','法学部の学部別選抜は2/12。合格発表・手続は方式により複数日程。'],
+ '経済学部':['2027-02-14','学部別選抜Ⅰは2/14、Ⅱは2/15。出願方式・学科を要項で確認。'],
+ '商学部':['2027-02-11','学部別選抜Aは2/11、Bは2/13。方式により試験日が異なる。'],
+ '基幹理工学部':['2027-02-15','学部別選抜の個別試験は2/15。共通テスト併用方式は2/8。'],
+ '社会理工学部':['2027-02-15','学部別選抜の個別試験は2/15。共通テスト併用方式は2/8。'],
+ '先進理工学部':['2027-02-15','学部別選抜の個別試験は2/15。共通テスト併用方式は2/8。'],
+ '文学部':['2027-02-10','学部別選抜の個別試験は2/10。'],
+ '総合政策学部':['2027-02-16','学部別選抜の個別試験は2/16。'],
+ '国際経営学部':['2027-02-10','学部別選抜の個別試験は2/10。'],
+ '国際情報学部':['2027-02-11','学部別選抜の個別試験は2/11。'],
+ 'スポーツ情報学部':['2027-02-08','学部別選抜の個別試験は2/8。文系型・理系型あり。']
+};
+Object.entries(chuoExamDates).forEach(([faculty,d])=>{
+  ['学部別選抜（一般方式）','学部別選抜（英語外部試験利用方式）'].forEach(method=>{
+    verifiedSchedules['chuo|'+faculty+'|'+method]={
+      deadline:'2027-01-25',exam:d[0],result:'',enroll:'',
+      url:'https://www.chuo-u.ac.jp/common_d/connect/admission/2027/youkou_pdf/2027_youkou.pdf',
+      note:'公式要項で試験日を確認。'+d[1]+' 合格発表日・入学手続締切日は方式・学科・合格発表回によって異なるため、公式要項P.7および各学部ページを確認。'
+    };
+  });
+  if(['法学部','経済学部','商学部','基幹理工学部','社会理工学部','先進理工学部','総合政策学部','国際経営学部','国際情報学部','スポーツ情報学部'].includes(faculty)){
+    verifiedSchedules['chuo|'+faculty+'|学部別選抜（大学入学共通テスト併用方式）']={
+      deadline:'2027-01-25',exam:d[0],result:'',enroll:'',
+      url:'https://www.chuo-u.ac.jp/common_d/connect/admission/2027/youkou_pdf/2027_youkou.pdf',
+      note:'共通テスト併用方式。個別試験日は学部・方式により異なります。'+d[1]+' 合格発表日・手続期限は公式要項P.7および各学部ページで確認。'
+    };
+  }
+});
+
 function initCatalog(){
  const us=document.getElementById('catalogUniversity'), fs=document.getElementById('catalogFaculty'), ms=document.getElementById('catalogMethod');
  us.innerHTML=admissionsCatalog.map(x=>'<option value="'+x.id+'">'+x.name+'</option>').join('');
