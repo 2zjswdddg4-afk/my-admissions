@@ -39,7 +39,7 @@ input,select{border-color:#e5e8ed;border-radius:9px;background:#fff}
 .progress{background:#eff1f3}
 
 </style>
-</head>
+<style id="doc-matrix-style">.doc-breakdown th,.doc-breakdown td{border-bottom:1px solid #e5e7eb;border-right:1px solid #eef0f2}.doc-breakdown tbody th.doc-matrix-faculty{position:sticky;left:0;z-index:2;background:var(--card,#fff);text-align:left;vertical-align:middle;padding:10px;min-width:125px}.doc-matrix-faculty small{display:block;font-weight:400;color:var(--muted,#777);font-size:11px;margin-top:4px}.doc-matrix-cell{text-align:center;vertical-align:middle;padding:12px 8px}.doc-matrix-cell span{display:inline-block;border:1px solid #d7dde4;border-radius:7px;padding:5px 9px;white-space:nowrap;font-weight:600}.doc-matrix-empty{text-align:center;color:#aaa;padding:12px 8px}</style></head>
 <body>
 <div class="app">
 <header class="top"><div><div class="brand">My Admissions</div><div class="sub">YOUR UNIVERSITY JOURNEY</div></div><span class="pill">受験管理</span></header>
@@ -1106,13 +1106,22 @@ function renderDocuments(){
   return '<div class="listrow">'+check+'<div class="grow"><b>'+esc(d.name)+'</b>'+(d.kind?'<div class="muted">'+esc(d.kind)+'</div>':'')+(d.detail?'<div class="muted">'+esc(d.detail)+'</div>':'')+'<div class="muted">対象：'+esc(where.join('・'))+'</div></div>'+sharedLabel+'</div>';
  }).join('')+(list.length?'':'<div class="empty">この大学に登録された書類はありません。</div>')+'</div>';
  const source=admissionsCatalog.find(x=>x.name===activeDocsUniversity)?.url;
+ const docTypes=[...new Set(apps.flatMap(u=>(u.docs||[]).map(d=>d.name)))];
  const rows=apps.map(u=>{
-  const docs=(u.docs||[]);
-  const docHtml=docs.map(d=>'<div style="margin:2px 0">'+esc(d.name)+'</div>').join('');
-  const done=docs.filter(d=>!d.sharedKey&&d.done).length, total=docs.filter(d=>!d.sharedKey).length;
-  return '<tr><td><b>'+esc(u.faculty)+'</b></td><td>'+esc(u.method)+'</td><td>'+ (docHtml||'—') +'</td><td>'+done+'/'+total+'</td></tr>';
+  const docs=u.docs||[];
+  const cells=docTypes.map(name=>{
+   const matches=docs.filter(d=>d.name===name);
+   if(!matches.length)return '<td class="doc-matrix-empty">—</td>';
+   const d=matches[0];
+   const qty=d.quantity??d.count??d.pages??null;
+   const value=qty!==null&&qty!==''?esc(String(qty)):'要確認';
+   return '<td class="doc-matrix-cell"><span>'+value+'</span></td>';
+  }).join('');
+  return '<tr><th scope="row" class="doc-matrix-faculty"><b>'+esc(u.faculty)+'</b><small>'+esc(u.method)+'</small></th>'+cells+'</tr>';
  }).join('');
- const detailTable='<div class="card"><h2>学部・入試方式ごとの必要書類</h2>'+(source?'<p><a href="'+esc(source)+'" target="_blank" rel="noopener">公式募集要項 ↗</a></p>':'')+'<div style="overflow-x:auto"><table class="doc-breakdown" style="width:100%;border-collapse:collapse"><thead><tr><th style="text-align:left;padding:8px;border-bottom:1px solid #ddd">学部</th><th style="text-align:left;padding:8px;border-bottom:1px solid #ddd">方式</th><th style="text-align:left;padding:8px;border-bottom:1px solid #ddd">必要書類</th><th style="text-align:left;padding:8px;border-bottom:1px solid #ddd">進捗</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
+ const colWidth=docTypes.length>5?'150px':'130px';
+ const detailTable='<div class="card"><h2>学部別・必要書類の枚数</h2><p class="muted" style="font-size:12px">「要確認」は募集要項で必要通数・枚数を確認してください。</p>'+(source?'<p><a href="'+esc(source)+'" target="_blank" rel="noopener">公式募集要項 ↗</a></p>':'')+'<div style="overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch"><table class="doc-breakdown" style="border-collapse:separate;border-spacing:0;min-width:max-content;font-size:13px"><thead><tr><th style="position:sticky;left:0;z-index:3;background:var(--card,#fff);min-width:125px;max-width:150px;padding:10px;text-align:left;border-bottom:1px solid #ddd">学部・方式</th>'+docTypes.map(name=>'<th style="min-width:'+colWidth+';max-width:190px;white-space:normal;vertical-align:bottom;text-align:center;padding:10px 8px;border-bottom:1px solid #ddd;border-left:1px solid #eee">'+esc(name)+'</th>').join('')+'</tr></thead><tbody>'+rows+'</tbody></table></div></div>';
+
  root.innerHTML=shared+tabs+summary+detailTable;
 }
 function toggleUniversityDoc(name){
