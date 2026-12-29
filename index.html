@@ -120,7 +120,148 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .tomorrow-card .listrow:first-child{margin-top:8px}
 @media(min-width:700px){.home-focus{grid-template-columns:1fr 1fr}.countdown-card{min-height:154px;display:flex;flex-direction:column;justify-content:center}.tomorrow-card{min-height:154px}}
 @media(max-width:520px){.countdown-card{padding:18px;border-radius:16px}.countdown-main{gap:16px}.countdown-info b{font-size:13px}.tomorrow-card{padding:15px}}
-</style></head>
+</style>
+<style id="ma-extended-design">
+
+/* Extended visual language: Liquid Glass / Motion / NumberFlow-inspired */
+:root{
+ --ma-ink:#182437;--ma-muted:#738095;--ma-line:rgba(126,145,170,.18);
+ --ma-glass:rgba(255,255,255,.72);--ma-glass-strong:rgba(255,255,255,.88);
+ --ma-accent:#6688b5;--ma-accent-2:#8da7c8;
+ --ma-ease:cubic-bezier(.22,.75,.22,1);
+ --ma-shadow:0 14px 42px rgba(34,52,77,.075),0 2px 8px rgba(34,52,77,.035);
+}
+html{scroll-behavior:smooth}
+body{
+ background:
+  radial-gradient(ellipse at 8% 0%,rgba(195,211,232,.26),transparent 34rem),
+  radial-gradient(ellipse at 96% 22%,rgba(218,225,237,.28),transparent 30rem),
+  #f7f8fa;
+ color:var(--ma-ink);
+}
+.app{max-width:1040px}
+.brand{display:flex;align-items:center;gap:10px}
+.brand:before{
+ content:"";width:27px;height:27px;flex:0 0 27px;border-radius:9px;
+ background:linear-gradient(145deg,#263c59,#7d9abb);
+ box-shadow:inset 0 1px 1px #ffffff80,0 4px 10px #314b6b30;
+}
+.sub{margin-left:37px}
+nav{
+ background:rgba(247,249,252,.68);
+ border:1px solid rgba(255,255,255,.9);
+ box-shadow:0 8px 30px rgba(34,52,77,.075),inset 0 1px 0 #fff;
+ backdrop-filter:blur(24px) saturate(1.35);
+ -webkit-backdrop-filter:blur(24px) saturate(1.35);
+}
+nav button{position:relative;isolation:isolate}
+nav button.active{background:linear-gradient(180deg,#fff,#f7f9fc);color:#263e5c}
+nav button.active:after{
+ content:"";position:absolute;left:22%;right:22%;bottom:3px;height:2px;border-radius:3px;
+ background:linear-gradient(90deg,transparent,#7897bd,transparent);opacity:.8;
+}
+.card,.stat,.countdown-card{
+ --mx:50%;--my:50%;
+ position:relative;isolation:isolate;
+}
+.card:before,.stat:before{
+ content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+ background:radial-gradient(260px circle at var(--mx) var(--my),rgba(126,159,201,.105),transparent 72%);
+ opacity:0;transition:opacity .3s ease;
+}
+.card:hover:before,.stat:hover:before{opacity:1}
+.card{
+ border-color:rgba(218,225,234,.9);
+ box-shadow:var(--ma-shadow),inset 0 1px 0 rgba(255,255,255,.95);
+ transition:transform .32s var(--ma-ease),box-shadow .32s var(--ma-ease),border-color .32s var(--ma-ease);
+}
+.card:hover{transform:translateY(-2px);box-shadow:0 18px 48px rgba(34,52,77,.09),inset 0 1px 0 #fff;border-color:#d8e1ec}
+.stat{
+ overflow:hidden;
+ background:linear-gradient(145deg,rgba(255,255,255,.98),rgba(247,249,252,.92));
+ box-shadow:0 8px 24px rgba(34,52,77,.045),inset 0 1px 0 #fff;
+ transition:transform .28s var(--ma-ease),box-shadow .28s var(--ma-ease);
+}
+.stat:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(34,52,77,.085)}
+.stat strong{
+ background:linear-gradient(125deg,#243b58,#6f8fb8);
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+ text-shadow:none;letter-spacing:-1.3px;
+}
+h1{color:#1e2d42}
+h2{color:#2a3a50}
+.section>h2,.section>.row h2{position:relative}
+.section>h2:after,.section>.row h2:after{
+ content:"";display:block;width:28px;height:2px;margin-top:8px;border-radius:3px;
+ background:linear-gradient(90deg,#7898bf,rgba(120,152,191,0));
+}
+.primary{
+ position:relative;overflow:hidden;
+ background:linear-gradient(115deg,#263b55,#3d5878);
+ box-shadow:0 5px 14px rgba(37,59,85,.17),inset 0 1px 0 rgba(255,255,255,.15);
+}
+.primary:after{
+ content:"";position:absolute;top:-80%;left:-35%;width:28%;height:260%;transform:rotate(25deg);
+ background:linear-gradient(90deg,transparent,rgba(255,255,255,.2),transparent);
+ transition:left .55s var(--ma-ease);
+}
+.primary:hover:after{left:120%}
+.secondary{box-shadow:inset 0 1px 0 #fff,0 2px 5px rgba(30,45,66,.025)}
+input,select{
+ background:rgba(255,255,255,.88);
+ box-shadow:inset 0 1px 2px rgba(32,48,68,.025);
+}
+input:focus,select:focus{background:#fff;box-shadow:0 0 0 4px rgba(102,136,181,.12),0 2px 8px rgba(45,70,102,.05)}
+.pill{border:1px solid rgba(132,151,176,.12);background:linear-gradient(135deg,#f3f6fa,#edf1f6)}
+.countdown-card{
+ background:
+  radial-gradient(ellipse at 85% 12%,rgba(157,187,222,.28),transparent 42%),
+  linear-gradient(125deg,#1f334d 0%,#344f70 58%,#58779a 100%);
+ border:1px solid rgba(255,255,255,.18);
+ box-shadow:0 16px 38px rgba(35,57,83,.2),inset 0 1px 0 rgba(255,255,255,.2);
+}
+.countdown-number{ text-shadow:0 4px 24px rgba(0,0,0,.12); }
+.tomorrow-card{background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(248,250,253,.94))}
+.listrow{padding:11px 9px;transition:background .2s ease,transform .2s ease}
+.listrow:hover{background:rgba(240,244,249,.7)}
+.listrow:has(input[type=checkbox]:checked){opacity:.78}
+.progress{height:9px;background:#edf1f5;box-shadow:inset 0 1px 2px rgba(30,45,66,.04)}
+.progress span{background:linear-gradient(90deg,#6f9b87,#91b8a5);box-shadow:0 0 10px rgba(91,151,119,.18)}
+.calendar-head strong{letter-spacing:.02em;color:#2b405a}
+.day{box-shadow:inset 0 1px 0 #fff;min-height:72px}
+.day.today{background:linear-gradient(145deg,#f4f8fd,#fff);border-color:#c8d7e8}
+.day.today .num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#e7eff9}
+.day.selected{box-shadow:0 0 0 3px rgba(113,145,185,.12),inset 0 1px 0 #fff}
+.day .eventline{padding:2px 3px;border-radius:4px;background:rgba(245,247,250,.8)}
+.university-tabs{scrollbar-width:thin;scrollbar-color:#c9d4e1 transparent}
+.university-tabs button{box-shadow:0 2px 6px rgba(30,45,66,.035)}
+.doc-breakdown{border-radius:10px;overflow:hidden}
+.doc-breakdown thead th{background:#f5f7fa}
+.doc-matrix-cell span{background:linear-gradient(180deg,#fff,#f5f7fa);box-shadow:0 1px 2px rgba(25,40,60,.04)}
+.empty{border:1px dashed #dce3ec;border-radius:12px;background:rgba(250,251,253,.65)}
+.view.active{animation:ma-view-in .38s var(--ma-ease) both}
+@keyframes ma-view-in{from{opacity:0;transform:translateY(9px);filter:blur(2px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@media(min-width:700px){
+ .stats{gap:14px}
+ .home-focus{gap:15px}
+ .countdown-card,.tomorrow-card{min-height:174px}
+}
+@media(max-width:520px){
+ body{background:radial-gradient(ellipse at 50% 0%,rgba(195,211,232,.22),transparent 25rem),#f7f8fa}
+ .brand:before{width:24px;height:24px;flex-basis:24px;border-radius:8px}
+ .sub{margin-left:34px}
+ nav{background:rgba(248,250,252,.78);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+ .card:hover,.stat:hover{transform:none}
+ .day{min-height:60px}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ .view.active{animation:none}
+ .card,.stat,.listrow,nav button,.primary,.secondary{transition:none!important}
+}
+
+</style>
+</head>
 <body>
 <div class="app">
 <header class="top"><div><div class="brand">My Admissions</div><div class="sub">YOUR UNIVERSITY JOURNEY</div></div><span class="pill">受験管理</span></header>
@@ -1298,6 +1439,19 @@ document.getElementById('newUniBtn').onclick=()=>{resetUniForm();document.getEle
 document.getElementById('saveUni').onclick=()=>{let name=document.getElementById('uniName').value.trim();if(!name)return alert('大学名を入力してください。');let examDates=splitDates(document.getElementById('uniExam').value),resultDates=splitDates(document.getElementById('uniResult').value),enrollDates=splitDates(document.getElementById('uniEnroll').value);let values={name,faculty:document.getElementById('uniFaculty').value.trim(),method:document.getElementById('uniMethod').value.trim(),deadline:document.getElementById('uniDeadline').value,exam:examDates[0]||'',examDates,result:resultDates[0]||'',resultDates,enroll:enrollDates[0]||'',enrollDates};let u;if(editingUniId!==null){u=data.universities.find(x=>x.id===editingUniId);Object.assign(u,values);}else{u={id:Date.now(),...values,status:'未着手',docs:[]};data.universities.push(u);}if(!u.docs)u.docs=[];if(!u.docs.some(d=>d.sharedKey==='transcript'))u.docs.unshift({name:'調査書（大学共通）',sharedKey:'transcript',done:false});ensureSharedDoc('transcript');if((u.method||'').includes('英語')||(u.method||'').includes('TEAP')||u.faculty==='国際教養学部'){ensureSharedDoc('ielts');if(!u.docs.some(d=>d.sharedKey==='ielts'))u.docs.push({name:'IELTS Academic 成績証明書（利用条件・有効期限を要項で確認）',sharedKey:'ielts',done:false});}syncUniversityEvents(u);activeUni=u.id;document.getElementById('uniForm').hidden=true;resetUniForm();persist()};
 document.getElementById('newTaskBtn').onclick=()=>document.getElementById('taskForm').hidden=false;document.getElementById('cancelTask').onclick=()=>document.getElementById('taskForm').hidden=true;
 document.getElementById('saveTask').onclick=()=>{let name=document.getElementById('taskName').value.trim();if(!name)return alert('タスク名を入力してください。');data.tasks.push({id:Date.now(),name,date:document.getElementById('taskDate').value,uniId:Number(document.getElementById('taskUni').value)||null,done:false});document.getElementById('taskName').value='';document.getElementById('taskDate').value='';document.getElementById('taskForm').hidden=true;persist()};
+
+// Lightweight pointer spotlight (Motion-inspired; no external runtime).
+(function(){
+ const targets='.card,.stat,.countdown-card';
+ document.addEventListener('pointermove',function(e){
+  if(e.pointerType==='touch')return;
+  const el=e.target.closest(targets);if(!el)return;
+  const r=el.getBoundingClientRect();
+  el.style.setProperty('--mx',(e.clientX-r.left)+'px');
+  el.style.setProperty('--my',(e.clientY-r.top)+'px');
+ },{passive:true});
+})();
+
 applyDocumentSuggestions();
 initCatalog();
 render();
