@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#f7f8fa">
 <title>My Admissions</title>
 <style>
 :root{--bg:#f5f4f0;--paper:#fff;--ink:#252a30;--muted:#747b83;--line:#e7e5df;--navy:#34485d;--green:#54866f;--red:#bd725e;--blue:#6389b7;--purple:#917ab1}
@@ -39,7 +39,70 @@ input,select{border-color:#e5e8ed;border-radius:9px;background:#fff}
 .progress{background:#eff1f3}
 
 </style>
-<style id="doc-matrix-style">.doc-breakdown th,.doc-breakdown td{border-bottom:1px solid #e5e7eb;border-right:1px solid #eef0f2}.doc-breakdown tbody th.doc-matrix-faculty{position:sticky;left:0;z-index:2;background:var(--card,#fff);text-align:left;vertical-align:middle;padding:10px;min-width:125px}.doc-matrix-faculty small{display:block;font-weight:400;color:var(--muted,#777);font-size:11px;margin-top:4px}.doc-matrix-cell{text-align:center;vertical-align:middle;padding:12px 8px}.doc-matrix-cell span{display:inline-block;border:1px solid #d7dde4;border-radius:7px;padding:5px 9px;white-space:nowrap;font-weight:600}.doc-matrix-empty{text-align:center;color:#aaa;padding:12px 8px}</style></head>
+<style id="doc-matrix-style">.doc-breakdown th,.doc-breakdown td{border-bottom:1px solid #e5e7eb;border-right:1px solid #eef0f2}.doc-breakdown tbody th.doc-matrix-faculty{position:sticky;left:0;z-index:2;background:var(--card,#fff);text-align:left;vertical-align:middle;padding:10px;min-width:125px}.doc-matrix-faculty small{display:block;font-weight:400;color:var(--muted,#777);font-size:11px;margin-top:4px}.doc-matrix-cell{text-align:center;vertical-align:middle;padding:12px 8px}.doc-matrix-cell span{display:inline-block;border:1px solid #d7dde4;border-radius:7px;padding:5px 9px;white-space:nowrap;font-weight:600}.doc-matrix-empty{text-align:center;color:#aaa;padding:12px 8px}
+<style id="ma-visual-polish">
+:root{
+  --bg:#f7f8fa;--paper:#fff;--ink:#202631;--muted:#77808d;--line:#e8ebf0;
+  --navy:#27384d;--green:#4e8a70;--blue:#6689bd;--purple:#8b79ad;
+  --shadow:0 8px 28px rgba(29,43,61,.045);
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+html,body{background:var(--bg)}
+body{letter-spacing:.005em}
+.app{max-width:980px;padding-top:28px}
+.top{margin-bottom:26px}
+.brand{letter-spacing:-.9px}
+.sub{font-size:10px;letter-spacing:1.8px;font-weight:650}
+nav{
+  background:rgba(245,247,250,.88);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border:1px solid rgba(226,231,238,.9);box-shadow:0 4px 18px rgba(25,39,56,.035);
+  grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;border-radius:15px;
+}
+nav button{min-width:0;font-size:12px;transition:background .22s var(--ease),color .22s var(--ease),transform .22s var(--ease)}
+nav button.active{background:#fff;box-shadow:0 2px 9px rgba(25,39,56,.08)}
+nav button:active,.primary:active,.secondary:active{transform:scale(.975)}
+.view.active{animation:ma-enter .28s var(--ease) both}
+@keyframes ma-enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+h1{font-size:25px;letter-spacing:-.7px;font-weight:760}
+h2{letter-spacing:-.2px;font-weight:700}
+.card{border-radius:17px;padding:18px;box-shadow:var(--shadow);transition:box-shadow .22s var(--ease),border-color .22s var(--ease),transform .22s var(--ease)}
+.stat{background:linear-gradient(145deg,#fff,#fafbfd);border:1px solid var(--line);border-radius:16px;padding:17px}
+.stat strong{font-size:29px;letter-spacing:-1px;font-variant-numeric:tabular-nums}
+.stat small{font-size:11px;font-weight:600;letter-spacing:.02em}
+.primary,.secondary,.danger{transition:transform .18s var(--ease),box-shadow .2s var(--ease),background .2s var(--ease),border-color .2s var(--ease)}
+.primary{background:#293b52;border-radius:11px;box-shadow:0 3px 9px rgba(35,54,76,.12)}
+.primary:hover{background:#344b66;box-shadow:0 5px 14px rgba(35,54,76,.16)}
+.secondary{border-radius:10px}
+.secondary:hover{background:#f7f9fb;border-color:#d5dce5}
+.danger:hover{background:#fff0ed}
+input,select{transition:border-color .18s var(--ease),box-shadow .18s var(--ease)}
+input:focus,select:focus{outline:none;border-color:#8ca4c4;box-shadow:0 0 0 3px rgba(102,137,189,.13)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid rgba(102,137,189,.38);outline-offset:2px}
+.listrow{transition:background .18s var(--ease);border-radius:8px}
+.listrow:has(input[type=checkbox]):hover{background:#fafbfd}
+.progress{height:8px;background:#edf0f3}
+.progress span{border-radius:20px;transition:width .55s var(--ease)}
+.pill{font-weight:650;letter-spacing:.01em}
+.day{transition:background .18s var(--ease),border-color .18s var(--ease),transform .18s var(--ease)}
+.day:hover{background:#f8fafd;border-color:#cfd9e6}
+.day:active{transform:scale(.97)}
+.day.selected{background:#f0f5fb;border-color:#9aafca;outline:1px solid #9aafca}
+.university-tabs button{transition:background .2s var(--ease),border-color .2s var(--ease),transform .2s var(--ease)}
+.doc-breakdown th,.doc-breakdown td{background-clip:padding-box}
+@media(max-width:520px){
+  .app{padding:16px 12px 90px}
+  .top{margin-bottom:20px}
+  nav{top:5px;padding:4px;gap:2px}
+  nav button{font-size:10px;padding:10px 1px;letter-spacing:-.03em}
+  h1{font-size:23px}
+  .card{padding:15px;border-radius:15px}
+  .stat{padding:14px}
+  .stat strong{font-size:26px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style></head>
 <body>
 <div class="app">
 <header class="top"><div><div class="brand">My Admissions</div><div class="sub">YOUR UNIVERSITY JOURNEY</div></div><span class="pill">受験管理</span></header>
