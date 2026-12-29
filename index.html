@@ -38,6 +38,31 @@ input,select{border-color:#e5e8ed;border-radius:9px;background:#fff}
 .pill{background:#f1f3f6;color:#536171}
 .progress{background:#eff1f3}
 
+/* Playful visual checkbox feedback */
+.listrow input[type=checkbox]{
+ appearance:none;-webkit-appearance:none;position:relative;
+ width:21px;height:21px;flex:0 0 21px;margin:0;
+ border:1.7px solid #c8ced7;border-radius:6px;background:#fff;
+ cursor:pointer;display:grid;place-content:center;
+ transition:background .16s ease,border-color .16s ease,box-shadow .16s ease,transform .16s ease;
+}
+.listrow input[type=checkbox]:checked{
+ background:#43866b;border-color:#43866b;
+ animation:check-pop .32s cubic-bezier(.2,.9,.3,1.35);
+ box-shadow:0 0 0 4px rgba(67,134,107,.12);
+}
+.listrow input[type=checkbox]:checked::after{
+ content:"";width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;
+ transform:rotate(45deg);margin-top:-2px;
+}
+.listrow input[type=checkbox]:active{transform:scale(.88)}
+.listrow input[type=checkbox]:focus-visible{outline:3px solid rgba(82,127,189,.3);outline-offset:3px}
+@keyframes check-pop{
+ 0%{transform:scale(.72)}
+ 55%{transform:scale(1.22)}
+ 100%{transform:scale(1)}
+}
+@media(prefers-reduced-motion:reduce){.listrow input[type=checkbox],.listrow input[type=checkbox]:checked{animation:none;transition:none}}
 </style>
 <style id="doc-matrix-style">.doc-breakdown th,.doc-breakdown td{border-bottom:1px solid #e5e7eb;border-right:1px solid #eef0f2}.doc-breakdown tbody th.doc-matrix-faculty{position:sticky;left:0;z-index:2;background:var(--card,#fff);text-align:left;vertical-align:middle;padding:10px;min-width:125px}.doc-matrix-faculty small{display:block;font-weight:400;color:var(--muted,#777);font-size:11px;margin-top:4px}.doc-matrix-cell{text-align:center;vertical-align:middle;padding:12px 8px}.doc-matrix-cell span{display:inline-block;border:1px solid #d7dde4;border-radius:7px;padding:5px 9px;white-space:nowrap;font-weight:600}.doc-matrix-empty{text-align:center;color:#aaa;padding:12px 8px}
 <style id="ma-visual-polish">
@@ -1512,7 +1537,7 @@ function toggleUniversityDoc(name){
  const matches=apps.flatMap(u=>(u.docs||[]).filter(d=>d.name===name&&!d.sharedKey));
  const next=!matches.every(d=>d.done);
  apps.forEach(u=>(u.docs||[]).forEach(d=>{if(d.name===name&&!d.sharedKey)d.done=next;}));
- if(next)playCheckSound();
+ 
  persist();
 }
 function addDocFromInput(id){const input=document.getElementById('docInput'+id);const v=input?.value.trim();if(!v)return;data.universities.find(u=>u.id===id).docs.push({name:v,done:false});persist()}
@@ -1526,25 +1551,13 @@ function populateManualFaculties(selected=''){const nameEl=document.getElementBy
 function populateManualMethods(selected=''){const nameEl=document.getElementById('uniName'),facultyEl=document.getElementById('uniFaculty'),methodEl=document.getElementById('uniMethod');const item=admissionsCatalog.find(x=>x.name===nameEl.value)||admissionsCatalog[0];const methods=facultyMethodOverrides[item.id]?.[facultyEl.value]||item.methods;methodEl.innerHTML=methods.map(x=>'<option value=\"'+x+'\">'+x+'</option>').join('');if(selected&&methods.includes(selected))methodEl.value=selected;}
 function resetUniForm(){editingUniId=null;const nameEl=document.getElementById('uniName');nameEl.innerHTML=admissionsCatalog.map(x=>'<option value=\"'+x.name+'\">'+x.name+'</option>').join('');nameEl.value=admissionsCatalog[0].name;populateManualFaculties();['uniDeadline','uniExam','uniResult','uniEnroll'].forEach(id=>document.getElementById(id).value='');document.getElementById('uniForm').querySelector('h2').textContent='大学情報';document.getElementById('saveUni').textContent='登録';}
 function editUni(id){const u=data.universities.find(x=>x.id===id);if(!u)return;editingUniId=id;const nameEl=document.getElementById('uniName');nameEl.innerHTML=admissionsCatalog.map(x=>'<option value=\"'+x.name+'\">'+x.name+'</option>').join('');nameEl.value=admissionsCatalog.some(x=>x.name===u.name)?u.name:admissionsCatalog[0].name;populateManualFaculties(u.faculty);populateManualMethods(u.method);document.getElementById('uniDeadline').value=u.deadline||'';document.getElementById('uniExam').value=formatDateList(u,'examDates','exam');document.getElementById('uniResult').value=formatDateList(u,'resultDates','result');document.getElementById('uniEnroll').value=formatDateList(u,'enrollDates','enroll');document.getElementById('uniForm').querySelector('h2').textContent='大学情報を編集';document.getElementById('saveUni').textContent='変更を保存';document.getElementById('uniForm').hidden=false;document.getElementById('uniForm').scrollIntoView({behavior:'smooth',block:'start'});}
-function playCheckSound(){
- try{
-  const AudioCtx=window.AudioContext||window.webkitAudioContext;
-  if(!AudioCtx)return;
-  const ctx=new AudioCtx(),now=ctx.currentTime;
-  const osc=ctx.createOscillator(),gain=ctx.createGain();
-  osc.type='sine';osc.frequency.setValueAtTime(880,now);osc.frequency.exponentialRampToValueAtTime(1320,now+0.055);
-  gain.gain.setValueAtTime(0.0001,now);gain.gain.exponentialRampToValueAtTime(0.12,now+0.012);gain.gain.exponentialRampToValueAtTime(0.0001,now+0.11);
-  osc.connect(gain);gain.connect(ctx.destination);osc.start(now);osc.stop(now+0.12);
-  osc.onended=()=>ctx.close();
- }catch(e){}
-}
-function toggleSharedDoc(key){let d=ensureSharedDoc(key);d.done=!d.done;if(d.done)playCheckSound();persist()}
-function toggleDoc(id,i){let u=data.universities.find(x=>x.id===id);u.docs[i].done=!u.docs[i].done;if(u.docs[i].done)playCheckSound();persist()}
+function toggleSharedDoc(key){let d=ensureSharedDoc(key);d.done=!d.done;persist()}
+function toggleDoc(id,i){let u=data.universities.find(x=>x.id===id);u.docs[i].done=!u.docs[i].done;persist()}
 function addDoc(id){let v=document.getElementById('docInput').value.trim();if(!v)return;data.universities.find(x=>x.id===id).docs.push({name:v,done:false});persist()}
 function deleteDoc(id,i){data.universities.find(x=>x.id===id).docs.splice(i,1);persist()}
 function setStatus(id,v){data.universities.find(x=>x.id===id).status=v;persist()}
 function deleteUni(id){if(!confirm('この大学と関連する情報を削除しますか？'))return;data.universities=data.universities.filter(x=>x.id!==id);data.events=data.events.filter(x=>x.uniId!==id);data.tasks=data.tasks.filter(x=>x.uniId!==id);activeUni=data.universities[0]?.id||null;persist()}
-function toggleTask(id){let t=data.tasks.find(x=>x.id===id);t.done=!t.done;if(t.done)playCheckSound();persist()}
+function toggleTask(id){let t=data.tasks.find(x=>x.id===id);t.done=!t.done;persist()}
 function deleteTask(id){data.tasks=data.tasks.filter(x=>x.id!==id);persist()}
 function deleteEvent(id){data.events=data.events.filter(x=>x.id!==id);persist()}
 document.getElementById('prevMonth').onclick=()=>{viewMonth.setMonth(viewMonth.getMonth()-1);renderCalendar()};document.getElementById('nextMonth').onclick=()=>{viewMonth.setMonth(viewMonth.getMonth()+1);renderCalendar()};
